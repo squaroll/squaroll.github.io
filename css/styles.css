@@ -1,0 +1,68 @@
+p {
+    font-family:'Times New Roman', Times, serif;
+}
+
+a {
+    text-decoration: none;
+    color: #5d5dff;
+}
+
+a:hover {
+    color: brown;
+}
+
+span {
+    font-family:'Times New Roman', Times, serif;
+    position: relative;
+    display: inline-block;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+footer {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    color: #797979;
+    text-align: center;
+    padding: 10px;
+}
+
+.intro {
+    padding: 20px;
+}
+
+.introduction {
+    padding: 20px;
+    margin-bottom: 100px;
+    font-size: 18px;
+}
+
+.pages {
+    padding: 20px;
+    display: flex;
+    /* background-color: #b0eac7; */
+    gap: 20px;
+    flex-wrap: wrap;
+    font-size: large;
+    font-weight: bold;
+}
+
+.block {
+    flex: 1;
+    position: relative;
+    /* background-color: #7bad8f; */
+}
+
+.quote {
+    font-weight: bold;
+    color: #5d5dff;
+    position: absolute;
+}
+
+.quote-author {
+    color: #a9a9ce;
+    position: absolute;
+    transform: translate(60%, 60%) scale(0.8);
+}
