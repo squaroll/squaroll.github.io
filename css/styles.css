@@ -52,7 +52,35 @@ footer {
 .block {
     flex: 1;
     position: relative;
+    transition: transform 0.2s ease-out;
     /* background-color: #7bad8f; */
+}
+
+.block:hover {
+    transform: scale(1.1);
+}
+
+.vanish {
+    opacity: 1;
+    transition: opacity 0.3s ease-out;
+}
+
+.vanish:hover {
+    opacity: 0;
+}
+
+@keyframes blink {
+    0% { opacity: 1; }
+    50% { opacity: 0.3; }
+    100% { opacity: 1; }
+}
+
+.blink {
+    
+}
+
+.blink:hover {
+    animation: blink 1s infinite linear;
 }
 
 .quote {
