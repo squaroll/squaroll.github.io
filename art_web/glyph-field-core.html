@@ -77,7 +77,6 @@
   const scopeTitle = document.querySelector('#scope-title');
   const pauseButton = document.querySelector('#pause');
   const modeButtons = [...document.querySelectorAll('.mode')];
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const backgroundColor = document.querySelector('#background-color');
   const glyphColor = document.querySelector('#glyph-color');
   const showTitle = document.querySelector('#show-title');
@@ -92,7 +91,7 @@
   const tau = Math.PI * 2;
   const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
   let mode = modeButtons.find((button) => button.getAttribute('aria-pressed') === 'true').dataset.mode;
-  let paused = reducedMotion.matches || viewport.dataset.paused === 'true';
+  let paused = viewport.dataset.paused === 'true';
   let width, height, scale, cellWidth, cellHeight, cols, rows, originX, originY;
   let depths, values, particles, backdrop;
   let glyphRGB, titleHeight = 0, titleOffset = 0;
@@ -479,7 +478,6 @@
     }
     if (['1', '2', '3'].includes(event.key)) selectMode(modeButtons[Number(event.key) - 1]);
   });
-  reducedMotion.addEventListener('change', (event) => setPaused(event.matches));
 
   resize();
   setPaused(paused);

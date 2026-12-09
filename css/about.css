@@ -1,0 +1,204 @@
+@font-face {
+  font-family: "Squaroll CJK";
+  src: url("../fonts/about-cjk.woff2") format("woff2");
+  font-weight: 550;
+  font-display: swap;
+}
+
+.about-page {
+  --ink: #0a1433;
+  --lime: #c6fa00;
+  --floor-height: clamp(1.5rem, 6.8svh, 5rem);
+  --apple-size: min(21.6vw, 43.5svh);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  overflow-x: clip;
+}
+
+.about-nav {
+  --row-height: 1.42em;
+  --row-gap: .12em;
+  position: absolute;
+  z-index: 2;
+  inset: clamp(.6rem, 1.45vw, .875rem) auto auto 2vw;
+  display: flex;
+  align-items: baseline;
+  font-size: clamp(1.125rem, 2.02vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.about-path { color: var(--lime); }
+.about-disclosure { position: relative; }
+
+.about-nav :is(a, button) {
+  display: flex;
+  align-items: center;
+  height: var(--row-height);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.about-links {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  display: grid;
+  gap: var(--row-gap);
+  min-width: 100%;
+  margin: 0;
+  padding: var(--row-gap) 0 0;
+  background: #fff;
+  list-style: none;
+}
+
+.about-links[hidden] { display: none; }
+
+.about-nav :is(a, button):is(:focus-visible, :active) { background: var(--lime); }
+
+@media (hover: hover) {
+  .about-nav :is(a, button):hover { background: var(--lime); }
+}
+
+.about-main {
+  --about-top: max(4rem, 11.2svh);
+  position: relative;
+  overflow: clip;
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 63fr) minmax(0, 30fr);
+  grid-template-rows: auto 1fr auto;
+  column-gap: clamp(1rem, 2vw, 2.75rem);
+  padding: var(--about-top) 3vw 0 6vw;
+}
+
+.about-title {
+  grid-area: 1 / 1;
+  justify-self: center;
+  margin: 0;
+  font-size: min(10.2vw, 20.8svh);
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.about-bio {
+  grid-area: 1 / 2 / 4;
+  align-self: center;
+  margin-block-start: calc(var(--about-top) * -.8);
+  font-family: "Squaroll Mono", "Squaroll CJK", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", monospace;
+  font-size: clamp(.975rem, 1.42vw, 1.675rem);
+  font-weight: 550;
+  line-height: 1.67;
+}
+
+.about-bio p { margin: 0 0 .38em; }
+.about-bio p:last-child { margin-bottom: 0; }
+.about-prompt, .about-bio-caret { color: var(--lime); font-weight: 800; }
+.about-prompt { margin-inline-end: .23em; }
+
+.about-keyword {
+  display: inline-block;
+  padding-inline: .2em;
+  background: var(--lime);
+  line-height: 1.26;
+  white-space: nowrap;
+}
+
+.about-contact { display: inline-block; white-space: nowrap; }
+.about-email {
+  color: inherit;
+  cursor: inherit;
+  text-decoration-color: var(--lime);
+  text-underline-offset: .18em;
+}
+.about-bio-caret { display: inline-block; margin-inline-start: .2em; }
+
+.about-intro-pending:not(.about-typing) [data-about-type],
+.about-intro-pending .about-bio-caret,
+.about-type-glyph:not(.about-type-visible) { opacity: 0; }
+
+.about-intro-pending .about-keyword { background: transparent; }
+.about-intro-pending .about-keyword .about-type-visible { background: var(--lime); }
+.about-intro-pending .about-email { text-decoration: none; }
+.about-intro-pending .about-email .about-type-visible { text-decoration: underline var(--lime); }
+
+.about-type-glyph { position: relative; }
+
+.about-type-current::after {
+  content: "";
+  position: absolute;
+  left: 100%;
+  top: .06em;
+  width: .56em;
+  height: 1em;
+  background: var(--lime);
+  pointer-events: none;
+}
+
+.about-apples {
+  grid-area: 3 / 1;
+  align-self: end;
+  justify-self: center;
+  display: flex;
+  gap: calc(var(--apple-size) * .26);
+  transition: opacity 140ms ease-out;
+}
+
+.about-art-pending .about-apples { visibility: hidden; opacity: 0; }
+.about-apples[hidden] { display: none; }
+.about-art-status { grid-area: 3 / 1; margin: 0 1rem 2rem; text-align: center; }
+
+.about-apple {
+  position: relative;
+  display: block;
+  width: var(--apple-size);
+  aspect-ratio: 4 / 5;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: inherit;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.about-apple canvas {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  display: block;
+  width: 225%;
+  height: 148%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.about-floor {
+  position: relative;
+  height: var(--floor-height);
+  background: var(--ink);
+}
+
+@media (max-width: 56rem) {
+  .about-main {
+    --about-top: 4rem;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: clamp(.8rem, 2.2svh, 1.6rem);
+    padding-inline: clamp(1rem, 5vw, 3rem);
+  }
+
+  .about-title { font-size: min(15vw, 6.2rem); }
+  .about-bio { grid-area: 2 / 1; justify-self: center; margin: 0; }
+}
+
+@media (max-width: 42rem) {
+  .about-page { --apple-size: min(40vw, 39svh); }
+  .about-nav { left: 4vw; }
+}

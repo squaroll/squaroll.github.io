@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>~/squaroll/about</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/about.css">
+  <script src="scripts/about-intro.js"></script>
+  <script defer src="scripts/glyph-ink.js"></script>
+  <script defer src="scripts/plane-cursor.js"></script>
+  <script type="module" src="scripts/about.js"></script>
+</head>
+<body class="about-page">
+  <canvas class="glyph-field" aria-hidden="true"></canvas>
+  <nav class="about-nav" aria-label="Site sections" data-about-type>
+    <span class="about-path text-cursor" aria-hidden="true">~/</span><a href="index.html" aria-label="squaroll">squaroll</a><span class="about-path text-cursor" aria-hidden="true">/</span>
+    <div class="about-disclosure">
+      <button class="about-trigger" type="button" aria-label="about" aria-current="page" aria-expanded="false" aria-controls="about-links">about</button>
+      <ul class="about-links" id="about-links" hidden>
+        <li><a href="notes.html">notes</a></li>
+        <li><a href="lab.html">lab</a></li>
+        <li><a href="art.html">art</a></li>
+      </ul>
+    </div>
+  </nav>
+  <main class="about-main">
+    <h1 class="about-title text-cursor" data-about-type>squaroll</h1>
+    <section class="about-bio" lang="zh-CN" aria-label="个人介绍">
+      <p lang="en" data-about-type><span class="text-cursor"><span class="about-prompt" aria-hidden="true">&gt;</span> Welcome to Squaroll's Site!</span></p>
+      <p data-about-type><span class="text-cursor">欢迎！我是密码学专业的本科生_(:з ∠)_</span></p>
+      <p data-about-type><span class="text-cursor">爱好是探索一切有趣和美好的事物^w^</span></p>
+      <p data-about-type><span class="text-cursor">目前处于找工作迷茫期orz</span></p>
+      <p data-about-type><span class="text-cursor">关键词：<span class="about-keyword">密码学</span> <span class="about-keyword">计算机</span> <span class="about-keyword">绘画</span> <span class="about-keyword">数字艺术</span></span></p>
+      <p data-about-type><span class="text-cursor">联系方式：</span><span class="about-contact"><a class="about-email" href="mailto:squaroll@qq.com">squaroll@qq.com</a><span class="about-bio-caret" aria-hidden="true">|</span></span></p>
+    </section>
+    <p class="about-art-status text-cursor" role="status" hidden>Apple animation requires WebGL 2.</p>
+    <div class="about-apples">
+      <button class="about-apple" type="button" data-shape="square" aria-label="Square apple. Click for a ripple or drag to rock it.">
+        <canvas aria-hidden="true"></canvas>
+      </button>
+      <button class="about-apple" type="button" data-shape="round" aria-label="Round apple. Click for a ripple or drag to rock it.">
+        <canvas aria-hidden="true"></canvas>
+      </button>
+    </div>
+  </main>
+  <div class="about-floor" aria-hidden="true"></div>
+</body>
+</html>

@@ -52,18 +52,17 @@ function initGlyphField() {
   const ctx = canvas.getContext('2d');
   if (!ctx) return () => {};
 
-  const glyphs = '.:;+i1tfLC0G8W@';
   const tau = Math.PI * 2;
   const perspectiveDepth = .24;
   const radius = 1 + .36 * 1.047;
   const projectedRadius = radius / Math.sqrt(1 - (radius * perspectiveDepth) ** 2);
   const maxRippleShift = 6;
-  const dotSpacing = 2.7;
+  const ripples = createGlyphRipples();
   const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
   const previousEdges = {};
   let width, height, cellWidth, cellHeight, cols, rows, originX, originY;
   let orbitX, orbitY, orbitSize, orbitWidth, orbitHeight;
-  let glyphFont, dotFont, glyphMetrics;
+  let grid, glyphMetrics;
   let depths, values, backdrop;
   let time = 0;
   let lastFrame = 0;
@@ -73,7 +72,6 @@ function initGlyphField() {
   let ignoreOrbitClick = false;
   let orbitVisible = false;
   let fadeStart = -Infinity;
-  let pulses = [];
 
   function resize() {
     const bounds = canvas.getBoundingClientRect();
@@ -88,20 +86,12 @@ function initGlyphField() {
     canvas.height = Math.round(height * scale);
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
 
-    const dotSize = Math.min(12.5, 9 + orbitBounds.width * .00525);
-    const fontFamily = '"Cascadia Mono", Consolas, monospace';
-    dotFont = `600 ${dotSize}px ${fontFamily}`;
-    glyphFont = `600 ${dotSize + .75}px ${fontFamily}`;
-    cellWidth = dotSize * .69;
-    cellHeight = dotSize * .91;
-    cols = Math.max(1, Math.floor(width / cellWidth));
-    rows = Math.max(1, Math.floor(height / cellHeight));
-    originX = (width - (cols - 1) * cellWidth) / 2;
-    originY = (height - (rows - 1) * cellHeight) / 2;
-    ctx.font = glyphFont;
+    grid = createGlyphGrid(width, height, orbitWidth);
+    ({ cellWidth, cellHeight, cols, rows, originX, originY } = grid);
+    ctx.font = grid.glyphFont;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    glyphMetrics = Array.from(glyphs, (glyph) => ctx.measureText(glyph));
+    glyphMetrics = Array.from(glyphInk.characters, (glyph) => ctx.measureText(glyph));
     const glyphInset = Math.max(...glyphMetrics.map((metrics) => Math.max(
       cellWidth / 2 + metrics.actualBoundingBoxLeft,
       cellWidth / 2 + metrics.actualBoundingBoxRight,
@@ -111,26 +101,11 @@ function initGlyphField() {
     // Leave room for perspective, grid rounding, and the largest ripple.
     const availableRadius = Math.min(orbitWidth, orbitHeight) / 2 - glyphInset - radius * maxRippleShift;
     orbitSize = Math.max(0, availableRadius / projectedRadius);
-    ctx.shadowColor = 'rgba(0, 110, 255, .5)';
-    const backdropY = orbitY - orbitBounds.height * .02;
-    const backdropRadius = Math.max(10, orbitBounds.width * .66);
-    backdrop = ctx.createRadialGradient(orbitX, backdropY, 10, orbitX, backdropY, backdropRadius);
-    backdrop.addColorStop(0, '#e8f2ff');
-    backdrop.addColorStop(1, '#ffffff');
+    ctx.shadowColor = glyphInk.blueGlow;
+    backdrop = glyphBackdrop(ctx, orbitX, orbitY - orbitHeight * .02, orbitWidth);
     depths = new Float32Array(cols * rows);
     values = new Float32Array(cols * rows);
     render();
-  }
-
-  function ripple(x, y) {
-    let strength = 0;
-    for (const pulse of pulses) {
-      const age = time - pulse.start;
-      const distance = Math.hypot(x - pulse.x, y - pulse.y);
-      const band = (distance - age * 340) / 33;
-      strength += Math.exp(-band * band) * Math.max(0, 1 - age / 1.55);
-    }
-    return strength;
   }
 
   function plot(x, y, z, light) {
@@ -141,20 +116,6 @@ function initGlyphField() {
     if (z <= depths[index]) return;
     depths[index] = z;
     values[index] = light;
-  }
-
-  function drawDots() {
-    ctx.font = dotFont;
-    for (let row = 0; row * dotSpacing <= rows - 1; row++) {
-      const y = originY + row * dotSpacing * cellHeight;
-      const rowIndex = Math.round(row * dotSpacing) * cols;
-      for (let col = 0; col * dotSpacing <= cols - 1; col++) {
-        if (values[rowIndex + Math.round(col * dotSpacing)] > 0) continue;
-        const x = originX + col * dotSpacing * cellWidth;
-        ctx.globalAlpha = Math.min(1, .24 + ripple(x, y) * .6);
-        ctx.fillText(row % 5 === 0 && col % 5 === 0 ? '+' : '·', x, y);
-      }
-    }
   }
 
   function orbit(spin) {
@@ -184,7 +145,7 @@ function initGlyphField() {
         const lightZ = cb * (sa * (cv * su) + ca * sv) - sb * (cv * cu);
         const highlight = Math.max(0, lightZ * .74 - lightY * .64);
         const shimmer = .045 * Math.sin(u * 11 + v * 4 - time * 3.8);
-        const kick = ripple(sx, sy);
+        const kick = ripples.at(sx, sy);
         const shift = Math.min(1, kick) * maxRippleShift;
         plot(sx + x * shift, sy + y * shift, z, .19 + highlight * .76 + shimmer + kick * .45);
       }
@@ -203,9 +164,8 @@ function initGlyphField() {
     let top = Infinity;
     let bottom = -Infinity;
 
-    ctx.fillStyle = '#006eff';
-    drawDots();
-    ctx.font = glyphFont;
+    paintGlyphDots(ctx, grid, ripples, values);
+    ctx.font = grid.glyphFont;
     for (let row = 0; row < rows; row++) {
       const y = originY + row * cellHeight;
       for (let col = 0; col < cols; col++) {
@@ -213,17 +173,13 @@ function initGlyphField() {
         const x = originX + col * cellWidth;
 
         if (value > 0) {
-          const level = Math.round(Math.min(1, value) * (glyphs.length - 1));
+          const level = glyphInk.level(value);
           const metrics = glyphMetrics[level];
           left = Math.min(left, x - metrics.actualBoundingBoxLeft);
           right = Math.max(right, x + metrics.actualBoundingBoxRight);
           top = Math.min(top, y - metrics.actualBoundingBoxAscent);
           bottom = Math.max(bottom, y + metrics.actualBoundingBoxDescent);
-          if (opacity > 0) {
-            ctx.shadowBlur = opacity === 1 && value > .75 ? 7 : 0;
-            ctx.globalAlpha = Math.min(1, .16 + value * .89) * opacity;
-            ctx.fillText(glyphs[level], x, y);
-          }
+          if (opacity > 0) glyphInk.paint(ctx, level, value, x, y, opacity);
         }
       }
     }
@@ -251,13 +207,13 @@ function initGlyphField() {
     const ease = 1 - Math.exp(-delta * 9);
     pointer.x += (pointer.targetX - pointer.x) * ease;
     pointer.y += (pointer.targetY - pointer.y) * ease;
-    pulses = pulses.filter((pulse) => time - pulse.start < 1.55);
+    ripples.advance(time);
     render();
     requestAnimationFrame(animate);
   }
 
   function releasePulse(x, y) {
-    if (orbitVisible) pulses = [...pulses.slice(-3), { x, y, start: time }];
+    if (orbitVisible) ripples.add(x, y, time);
   }
 
   orbitRegion.addEventListener('pointerdown', (event) => {

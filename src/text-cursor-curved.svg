@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <defs>
+    <path id="ibeam" d="M10 4.5C13.8 4.5 16 6.7 16 10.4C16 6.7 18.2 4.5 22 4.5
+      M16 10.4V21.6
+      M10 27.5C13.8 27.5 16 25.3 16 21.6C16 25.3 18.2 27.5 22 27.5
+      M13 16H19"/>
+  </defs>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <use href="#ibeam" stroke="#000" stroke-width="7"/>
+    <use href="#ibeam" stroke="#fff" stroke-width="4.2"/>
+    <use href="#ibeam" stroke="#308CFF" stroke-width="1.9"/>
+  </g>
+</svg>

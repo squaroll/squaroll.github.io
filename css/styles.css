@@ -10,6 +10,9 @@
 body {
   --ink: #08132e;
   --lime: #c2ff00;
+  --blue: #308cff;
+  --text-color: var(--ink);
+  --selection-background: var(--lime);
   --plane-cursor: url("../src/paper-plane-cursor-standard-angle.svg") 2 3;
   position: relative;
   margin: 0;
@@ -17,32 +20,48 @@ body {
   display: grid;
   place-items: center;
   background: #fff;
-  color: var(--ink);
+  color: var(--text-color);
   cursor: var(--plane-cursor), auto;
   font-family: "Squaroll Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
 }
 
+body ::selection {
+  color: var(--text-color);
+  background-color: var(--selection-background);
+}
+
 .plane-cursor {
-  --plane-ink: #308cff;
+  --plane-ink: var(--blue);
+  --plane-pressed-ink: #c2ff00;
   position: fixed;
   top: 0;
   left: 0;
-  z-index: 1;
+  z-index: 3;
   visibility: hidden;
   pointer-events: none;
   scale: 1;
 }
 
 body.is-plane-cursor-visible,
-body.is-plane-cursor-visible :is(.orbit, .orbit-entry a) { cursor: none; }
+body.is-plane-cursor-visible :is(.orbit, .orbit-entry a, .text-cursor) { cursor: none; }
 body.is-plane-cursor-visible .plane-cursor {
   visibility: visible;
-  transition: scale 110ms ease-out;
+  transition: scale 160ms ease-out;
 }
-.plane-cursor.is-pressed { scale: .9; }
-.plane-cursor-green, .plane-cursor-ink.is-pressed { --plane-ink: var(--lime); }
+body.is-plane-cursor-visible .plane-cursor.is-pressed {
+  scale: .9;
+  transition: none;
+}
+.plane-cursor.is-text-mode .cursor-plane-geometry,
+.plane-cursor:not(.is-text-mode) .cursor-text-geometry { display: none; }
+.plane-cursor-ink.is-pressed { --plane-ink: var(--plane-pressed-ink); }
 .plane-cursor-ink { fill: var(--plane-ink); }
 .plane-cursor stop { stop-color: var(--plane-ink); }
+
+.text-cursor {
+  pointer-events: auto;
+  cursor: url("../src/text-cursor-curved.svg") 16 16, text;
+}
 
 .glyph-field {
   position: absolute;
@@ -78,7 +97,12 @@ body.is-plane-cursor-visible .plane-cursor {
 .wordmark-start { top: 9.5%; left: 1.7%; width: 7ch; }
 .wordmark-end { top: 57.8%; right: .4%; width: 10ch; }
 .wordmark-text { display: block; width: max-content; }
-.wordmark-prefix { color: var(--lime); }
+.wordmark-prefix { --text-color: var(--lime); }
+.text-blue { --text-color: var(--blue); }
+:is(.wordmark-prefix, .text-blue) {
+  --selection-background: #000;
+  color: var(--text-color);
+}
 
 .intro-pending .wordmark-text {
   clip-path: inset(0 max(0px, calc(100% - var(--typed, 0) * 1ch)) 0 0);
