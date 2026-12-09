@@ -61,7 +61,7 @@ function initApple(button, renderer) {
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    const fontSize = Math.max(3.3, Math.min(13.25, buttonWidth / 30));
+    const fontSize = Math.max(4.75, Math.min(18, buttonWidth / 22));
     ctx.font = `600 ${fontSize}px "Cascadia Mono", Consolas, monospace`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -73,24 +73,23 @@ function initApple(button, renderer) {
 
   function draw(time, ripples, fieldBounds) {
     if (!columns || !rows) return;
-    const sample = model.sample(time, horizontal.position, vertical.position);
-    if (!sample) return;
-    const { pixels, pullX } = sample;
+    const pixels = model.sample(time, horizontal.position, vertical.position);
+    if (!pixels) return;
 
     const bounds = fieldBounds && canvas.getBoundingClientRect();
     const originX = bounds ? bounds.left - fieldBounds.left : 0;
     const originY = bounds ? bounds.top - fieldBounds.top : 0;
     const cellWidth = width / columns;
     const cellHeight = height / rows;
-    const centerX = width / 2 + pullX * buttonWidth * .145;
-    const centerY = height - buttonWidth * .5;
+    const rowStride = columns * 4;
     ctx.clearRect(0, 0, width, height);
     let material;
     for (let row = 0; row < rows; row++) {
       const y = (row + .5) * cellHeight;
       for (let col = 0; col < columns; col++) {
         const index = ((rows - row - 1) * columns + col) * 4;
-        if (!pixels[index + 3]) continue;
+        const alpha = index + 3;
+        if (!pixels[alpha]) continue;
 
         const red = pixels[index];
         const green = pixels[index + 1];
@@ -102,7 +101,11 @@ function initApple(button, renderer) {
           ctx.shadowColor = part.glow;
         }
         const x = (col + .5) * cellWidth;
-        const ripple = bounds ? ripples.at(originX + x, originY + y) : 0;
+        // Only shade cells surrounded by the model, so the wave leaves the silhouette intact.
+        const interior = bounds && col > 0 && col < columns - 1
+          && pixels[alpha - 4] && pixels[alpha + 4]
+          && pixels[alpha - rowStride] && pixels[alpha + rowStride];
+        const ripple = interior ? ripples.at(originX + x, originY + y) : 0;
         const brightness = Math.max(red, green, blue) / 255;
         const exposure = Math.max(0, (brightness - .085) / .8);
         const shade = 1 - Math.min(1, exposure ** .63);
@@ -110,9 +113,8 @@ function initApple(button, renderer) {
         const offset = glyphThresholds[(row % 4) * 4 + col % 4] / 16;
         const threshold = (offset + time * 1.6 + row * .07 + col * .11) % 1;
         const level = Math.floor(Math.min(1, ink) * (glyphInk.characters.length - 1) + threshold);
-        const shift = Math.min(1, ripple) * 12 / buttonWidth;
         const blur = Math.round(Math.max(0, shade - .43) * 16);
-        glyphInk.paint(ctx, level, ink, x + (x - centerX) * shift, y + (y - centerY) * shift, 1, blur);
+        glyphInk.paint(ctx, level, ink, x, y, 1, blur);
       }
     }
     ctx.globalAlpha = 1;

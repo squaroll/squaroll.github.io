@@ -113,8 +113,8 @@ export function createAppleModel(renderer, square) {
         renderer.readRenderTargetPixelsAsync(target, 0, 0, target.width, target.height, buffer).then((pixels) => {
           // A resize replaces the buffer. Keep drawing only samples from the current grid.
           if (!pixels || nextPixels !== buffer) return;
-          nextPixels = latest?.pixels ?? new Uint8Array(buffer.length);
-          latest = { pixels, pullX };
+          nextPixels = latest ?? new Uint8Array(buffer.length);
+          latest = pixels;
         }, () => {
           // A lost context can interrupt a read. Use the latest complete sample while retrying.
         }).finally(() => { reading = false; });
