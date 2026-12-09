@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <defs>
+    <path id="plane" d="M5.45 4.45 27.1 12.8
+      Q29.65 13.8 26.8 15.25
+      C19.7 18 17.15 18.85 14.9 25.2
+      Q13.9 28.1 12.8 25.35
+      L4.25 5.55
+      Q3.5 3.7 5.45 4.45Z"/>
+  </defs>
+  <g stroke-linejoin="round" transform="translate(4 4) rotate(20) scale(.95) translate(-4 -4)">
+    <use href="#plane" fill="none" stroke="#000" stroke-width="7"/>
+    <use href="#plane" fill="none" stroke="#fff" stroke-width="3.8"/>
+    <use href="#plane" fill="#308CFF"/>
+  </g>
+</svg>

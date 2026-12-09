@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glyph Field — 单栏字符画</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: clamp(12px, 4vw, 48px); color: #192b20; background: #f3f2e9; font: 15px system-ui, sans-serif; }
+  .instrument { max-width: 1080px; margin: auto; }
+  .modes, .controls, .title-controls { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0; align-items: center; }
+  button { color: inherit; font: inherit; cursor: pointer; padding: 7px 10px; border: 1px solid #9aa69a; background: transparent; }
+  button[aria-pressed="true"] { background: #192b20; color: #f3f2e9; }
+  kbd, .translation, .mode-symbol { margin-inline: 4px; }
+  .screen { background: var(--screen-bg, #101a13); color: var(--glow, #d4ff66); cursor: crosshair; touch-action: pan-y; }
+  canvas { display: block; width: 100%; }
+  .title-canvas { border-bottom: 1px solid color-mix(in srgb, currentColor 24%, transparent); }
+  .title-canvas[hidden] { display: none; }
+  .viewport { position: relative; height: clamp(360px, 64vh, 650px); }
+  .viewport canvas { height: 100%; }
+  .scope-header, .scope-footer { position: absolute; left: 15px; right: 15px; display: flex; justify-content: space-between; font: 12px monospace; pointer-events: none; }
+  .scope-header { top: 13px; }
+  .scope-footer { bottom: 13px; }
+  .reticle { position: absolute; top: 50%; left: 50%; translate: -50% -50%; opacity: .35; pointer-events: none; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .controls, .title-controls { border-bottom: 1px solid #9aa69a; }
+  .color-control, .density, .title-toggle, .title-field { display: flex; align-items: center; gap: 6px; }
+  .density { flex: 1 1 150px; }
+  .density input { flex: 1; min-width: 35px; }
+  input[type="color"] { width: 30px; height: 28px; padding: 2px; }
+  .title-field { flex: 1 1 165px; }
+  .title-field input { width: 100%; min-width: 0; padding: 5px; }
+</style>
+</head>
+<body>
+<section class="instrument" aria-label="字符画实验台"><nav class="modes" aria-label="实验模式">
+          <button class="mode" data-mode="orbit" aria-pressed="true"><span class="mode-symbol" aria-hidden="true">◉</span><span>轨道<span class="translation">ORBIT</span></span><kbd>1</kbd></button>
+          <button class="mode" data-mode="wave" aria-pressed="false"><span class="mode-symbol" aria-hidden="true">≋</span><span>干涉<span class="translation">WAVE</span></span><kbd>2</kbd></button>
+          <button class="mode" data-mode="gravity" aria-pressed="false"><span class="mode-symbol" aria-hidden="true">⊕</span><span>引力<span class="translation">GRAVITY</span></span><kbd>3</kbd></button>
+        </nav>
+        <div class="screen" id="screen" style="--screen-bg: #ffffff; --glow: #006eff;">
+          <canvas id="title-canvas" class="title-canvas" aria-hidden="true" style="height: 200.797px;"></canvas>
+          <span id="preview-copy" class="sr-only">Squaroll's Site。welcome to my world!</span>
+          <div class="viewport" id="viewport" data-paused="false">
+            <div class="scope-header" aria-hidden="true"><span id="scope-title">ORBIT / TOROID</span><span><i></i><span id="signal">LIVE</span></span></div>
+            <canvas id="canvas" aria-hidden="true"></canvas>
+            <div class="reticle" aria-hidden="true">+</div>
+            <div class="scope-footer" aria-hidden="true"><span id="grid-size">106 × 39 GLYPHS</span><span id="coordinates">X +0.00  Y +0.00</span></div>
+          </div>
+        </div>
+        <div class="controls">
+          <button id="pulse" class="pulse" type="button"><span aria-hidden="true">ϟ</span> 释放脉冲</button>
+          <label class="density">密度 <input id="density" type="range" min="30" max="100" value="79"><output id="density-value" for="density">79</output></label>
+          <label class="color-control">背景 <input id="background-color" type="color" value="#ffffff" aria-label="背景颜色"></label>
+          <label class="color-control">字符 <input id="glyph-color" type="color" value="#006eff" aria-label="字符颜色"></label>
+          <button id="pause" class="utility pause" type="button" aria-pressed="false"><span id="pause-icon" aria-hidden="true">Ⅱ</span><span id="pause-label">暂停</span></button>
+        </div>
+        <div class="title-controls">
+          <label class="title-toggle"><input id="show-title" type="checkbox" checked=""> 显示顶部标题</label>
+          <label class="title-field">标题 <input id="preview-title" type="text" value="Squaroll's Site" maxlength="32" placeholder="留空隐藏"></label>
+          <label class="title-field">小标题 <input id="preview-subtitle" type="text" value="welcome to my world!" maxlength="42" placeholder="留空隐藏"></label>
+        </div>
+
+      </section>
+<script>function initGlyphField() {
+  const canvas = document.querySelector('#canvas');
+  const ctx = canvas.getContext('2d');
+  const viewport = document.querySelector('#viewport');
+  const screen = document.querySelector('#screen');
+  const titleCanvas = document.querySelector('#title-canvas');
+  const titleCtx = titleCanvas.getContext('2d');
+  const density = document.querySelector('#density');
+  const densityValue = document.querySelector('#density-value');
+  const signal = document.querySelector('#signal');
+  const coordinates = document.querySelector('#coordinates');
+  const gridSize = document.querySelector('#grid-size');
+  const scopeTitle = document.querySelector('#scope-title');
+  const pauseButton = document.querySelector('#pause');
+  const modeButtons = [...document.querySelectorAll('.mode')];
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const backgroundColor = document.querySelector('#background-color');
+  const glyphColor = document.querySelector('#glyph-color');
+  const showTitle = document.querySelector('#show-title');
+  const previewTitle = document.querySelector('#preview-title');
+  const previewSubtitle = document.querySelector('#preview-subtitle');
+  const previewCopy = document.querySelector('#preview-copy');
+  const mask = document.createElement('canvas');
+  const maskCtx = mask.getContext('2d', { willReadFrequently: true });
+
+  const scenes = { orbit: 'ORBIT / TOROID', wave: 'WAVE / INTERFERENCE', gravity: 'GRAVITY / SPRING GRID' };
+  const glyphs = '.:;+i1tfLC0G8W@';
+  const tau = Math.PI * 2;
+  const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
+  let mode = modeButtons.find((button) => button.getAttribute('aria-pressed') === 'true').dataset.mode;
+  let paused = reducedMotion.matches || viewport.dataset.paused === 'true';
+  let width, height, scale, cellWidth, cellHeight, cols, rows, originX, originY;
+  let depths, values, particles, backdrop;
+  let glyphRGB, titleHeight = 0, titleOffset = 0;
+  let titleLines = [];
+  let time = 0;
+  let lastFrame = 0;
+  let frame = 0;
+  let radius = 1;
+  let radiusVelocity = 0;
+  let pulses = [];
+
+  function resize() {
+    const bounds = viewport.getBoundingClientRect();
+    width = bounds.width;
+    height = bounds.height;
+    scale = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    const fontSize = Math.max(8, Math.min(22, 19 - Number(density.value) * .14 + width * .005));
+    cellWidth = fontSize * .69;
+    cellHeight = fontSize * .91;
+    cols = Math.max(1, Math.floor((width - 46) / cellWidth));
+    rows = Math.max(1, Math.floor((height - 80) / cellHeight));
+    originX = (width - cols * cellWidth) / 2 + cellWidth / 2;
+    originY = (height - rows * cellHeight) / 2 + cellHeight / 2;
+    ctx.font = `600 ${fontSize}px "Cascadia Mono", Consolas, monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    depths = new Float32Array(cols * rows);
+    values = new Float32Array(cols * rows);
+    particles = Array.from({ length: cols * rows }, (_, index) => {
+      const x = originX + (index % cols) * cellWidth;
+      const y = originY + Math.floor(index / cols) * cellHeight;
+      return { x, y, homeX: x, homeY: y, vx: 0, vy: 0 };
+    });
+    gridSize.textContent = `${cols} × ${rows} GLYPHS`;
+    updateBackdrop();
+    updateTitle();
+    render();
+  }
+
+  function rgb(hex) {
+    return hex.slice(1).match(/../g).map((channel) => parseInt(channel, 16));
+  }
+
+  function updateBackdrop() {
+    const backgroundRGB = rgb(backgroundColor.value);
+    const foregroundRGB = rgb(glyphColor.value);
+    glyphRGB = foregroundRGB.join(',');
+    const highlight = backgroundRGB.map((channel, index) => Math.round(channel * .91 + foregroundRGB[index] * .09));
+    backdrop = ctx.createRadialGradient(width / 2, height * .48, 10, width / 2, height * .48, width * .66);
+    backdrop.addColorStop(0, `rgb(${highlight.join(',')})`);
+    backdrop.addColorStop(1, backgroundColor.value);
+    screen.style.setProperty('--screen-bg', backgroundColor.value);
+    screen.style.setProperty('--glow', glyphColor.value);
+  }
+
+  function ink(opacity) {
+    return `rgba(${glyphRGB},${Math.min(1, Math.max(0, opacity))})`;
+  }
+
+  function wrapTitle(text, font) {
+    maskCtx.font = font;
+    const lines = [];
+    let line = '';
+    for (const word of text.match(/\S+\s*/gu)) {
+      if (line && maskCtx.measureText((line + word).trimEnd()).width > width * .9) {
+        lines.push(line.trim());
+        line = '';
+      }
+      for (const letter of Array.from(word)) {
+        if (line && maskCtx.measureText((line + letter).trimEnd()).width > width * .9) {
+          lines.push(line.trim());
+          line = '';
+        }
+        line += letter;
+      }
+    }
+    if (line.trim()) lines.push(line.trim());
+    return lines;
+  }
+
+  function sampleTitle(text, font) {
+    maskCtx.font = font;
+    const metrics = maskCtx.measureText(text);
+    const ascent = Math.ceil(metrics.actualBoundingBoxAscent);
+    const descent = Math.ceil(metrics.actualBoundingBoxDescent);
+    const columns = Math.max(1, Math.ceil((metrics.actualBoundingBoxLeft + metrics.actualBoundingBoxRight) / cellWidth));
+    const rows = Math.max(1, Math.ceil((ascent + descent) / cellHeight));
+    mask.width = Math.ceil(columns * cellWidth);
+    mask.height = Math.ceil(rows * cellHeight);
+    maskCtx.font = font;
+    const left = (mask.width - metrics.actualBoundingBoxLeft - metrics.actualBoundingBoxRight) / 2 + metrics.actualBoundingBoxLeft;
+    const top = (mask.height - ascent - descent) / 2;
+    maskCtx.fillText(text, left, top + ascent);
+    const pixels = maskCtx.getImageData(0, 0, mask.width, mask.height).data;
+    const dots = [];
+    for (let row = 0; row < rows; row++) {
+      for (let col = 0; col < columns; col++) {
+        let coverage = 0;
+        for (let sy = 0; sy < 3; sy++) {
+          const y = Math.floor((row + (sy + .5) / 3) * cellHeight);
+          for (let sx = 0; sx < 3; sx++) {
+            const x = Math.floor((col + (sx + .5) / 3) * cellWidth);
+            coverage += pixels[(y * mask.width + x) * 4 + 3] / (255 * 9);
+          }
+        }
+        if (coverage > .18) dots.push({ x: (col + .5 - columns / 2) * cellWidth, y: (row + .5) * cellHeight, coverage });
+      }
+    }
+    return { height: rows * cellHeight, dots };
+  }
+
+  function updateTitle() {
+    const title = showTitle.checked ? previewTitle.value.trim() : '';
+    const subtitle = showTitle.checked ? previewSubtitle.value.trim() : '';
+    previewTitle.disabled = previewSubtitle.disabled = !showTitle.checked;
+    previewCopy.hidden = !(title || subtitle);
+    previewCopy.textContent = [title, subtitle].filter(Boolean).join('。');
+    titleLines = [];
+    for (const [text, main] of [[title, true], [subtitle, false]]) {
+      if (!text) continue;
+      const size = Math.min(cellHeight * (main ? 8 : 6), width * (main ? .17 : .125));
+      const font = `${main ? 900 : 700} ${size}px Arial, "Microsoft YaHei", sans-serif`;
+      for (const line of wrapTitle(text, font)) {
+        titleLines.push({ ...sampleTitle(line, font), main });
+      }
+    }
+
+    titleCanvas.hidden = titleLines.length === 0;
+    titleHeight = titleLines.reduce((sum, line) => sum + line.height + cellHeight * .35, 28);
+    titleCanvas.style.height = `${titleHeight}px`;
+    titleCanvas.width = Math.round(width * scale);
+    titleCanvas.height = Math.round(titleHeight * scale);
+    titleCtx.setTransform(scale, 0, 0, scale, 0, 0);
+    titleCtx.font = ctx.font;
+    titleCtx.textAlign = ctx.textAlign;
+    titleCtx.textBaseline = ctx.textBaseline;
+    titleOffset = titleCanvas.hidden ? 0 : viewport.getBoundingClientRect().top - titleCanvas.getBoundingClientRect().top;
+  }
+
+  function drawTitle() {
+    if (!titleLines.length) return;
+    titleCtx.fillStyle = backgroundColor.value;
+    titleCtx.fillRect(0, 0, width, titleHeight);
+    let top = 14;
+    const characters = mode === 'gravity' ? 'tzkbw' : glyphs;
+    for (const line of titleLines) {
+      for (const dot of line.dots) {
+        const x = width / 2 + dot.x;
+        const y = top + dot.y;
+        const kick = ripple(x, y - titleOffset);
+        const light = Math.min(1, .47 + dot.coverage * .38 + kick * .45);
+        titleCtx.fillStyle = ink((line.main ? .78 : .58) + dot.coverage * .15 + kick * .45);
+        titleCtx.fillText(characters[Math.round(light * (characters.length - 1))], x, y);
+      }
+      top += line.height + cellHeight * .35;
+    }
+  }
+
+  function ripple(x, y) {
+    let strength = 0;
+    for (const pulse of pulses) {
+      const age = time - pulse.start;
+      const distance = Math.hypot(x - pulse.x, y - pulse.y);
+      const band = (distance - age * 340) / 33;
+      strength += Math.exp(-band * band) * Math.max(0, 1 - age / 1.55);
+    }
+    return strength;
+  }
+
+  function plot(x, y, z, light) {
+    const col = Math.round((x - originX) / cellWidth);
+    const row = Math.round((y - originY) / cellHeight);
+    if (col < 0 || col >= cols || row < 0 || row >= rows) return;
+    const index = row * cols + col;
+    if (z <= depths[index]) return;
+    depths[index] = z;
+    values[index] = light;
+  }
+
+  function orbit() {
+    const spin = time * .32;
+    const tilt = .69 + Math.sin(time * .68) * .21 + pointer.y * .32;
+    const yaw = .32 + Math.sin(time * .37) * .32 + pointer.x * .57;
+    const ca = Math.cos(tilt), sa = Math.sin(tilt);
+    const cb = Math.cos(yaw), sb = Math.sin(yaw);
+    const size = Math.min(width * .215, height * .315);
+
+    for (let i = 0; i < 186; i++) {
+      const u = i * tau / 186;
+      const cu = Math.cos(u), su = Math.sin(u);
+      const twist = 1 + .047 * Math.sin(u * 3 - spin * 3);
+      for (let j = 0; j < 76; j++) {
+        const v = j * tau / 76;
+        const cv = Math.cos(v), sv = Math.sin(v);
+        const tube = .36 * twist;
+        const px = (1 + tube * cv) * cu;
+        const py = (1 + tube * cv) * su;
+        const pz = tube * sv;
+        const y = ca * py - sa * pz;
+        const az = sa * py + ca * pz;
+        const x = cb * px + sb * az;
+        const z = cb * az - sb * px;
+        const perspective = 1 / (1 - z * .24);
+        const sx = width * .5 + x * size * perspective;
+        const sy = height * .5 + y * size * perspective;
+        const lightY = ca * (cv * su) - sa * sv;
+        const lightZ = cb * (sa * (cv * su) + ca * sv) - sb * (cv * cu);
+        const highlight = Math.max(0, lightZ * .74 - lightY * .64);
+        const shimmer = .045 * Math.sin(u * 11 + v * 4 - time * 3.8);
+        const kick = ripple(sx, sy);
+        plot(sx + x * kick * 22, sy + y * kick * 22, z, .19 + highlight * .76 + shimmer + kick * .45);
+      }
+    }
+  }
+
+  function wave() {
+    const step = Math.min(width, height) * .26;
+    for (let row = 0; row < 78; row++) {
+      const depth = row / 77;
+      const spread = .48 + depth * .73;
+      for (let col = 0; col < 140; col++) {
+        const across = col / 139 - .5;
+        const a = Math.hypot(across * 1.65 + .23 - pointer.x * .26, depth - .35);
+        const b = Math.hypot(across * 1.65 - .27, depth - .65 - pointer.y * .16);
+        const flap = Math.sin(a * 23 - time * 2.9) + Math.sin(b * 20 - time * 2.3);
+        const x = width * .5 + across * width * spread * .78;
+        const baseline = height * (.22 + .54 * depth);
+        const energy = ripple(x, baseline);
+        const y = baseline + (flap + energy * 1.8) * step * .23 * spread;
+        const fade = Math.sin(Math.PI * (col / 139)) ** .55;
+        plot(x, y, depth, (.24 + (flap + 2) * .16 + energy * .4) * fade);
+      }
+    }
+  }
+
+  function gravity(delta) {
+    const focusX = width * (.5 + pointer.x * .39);
+    const focusY = height * (.5 + pointer.y * .38);
+    const ring = Math.min(width, height) * .105 * radius;
+    const letters = ' tzkbw';
+    for (const particle of particles) {
+      const dx = focusX - particle.x;
+      const dy = focusY - particle.y;
+      const distance = Math.hypot(dx, dy) || 1;
+      const kick = ripple(particle.x, particle.y);
+      const pull = (5.5 - 20 * kick) / distance;
+      const ticks = delta * 60;
+      particle.vx = (particle.vx + ((particle.homeX - particle.x) * .14 + dx * pull) * ticks) * .72 ** ticks;
+      particle.vy = (particle.vy + ((particle.homeY - particle.y) * .14 + dy * pull) * ticks) * .72 ** ticks;
+      particle.x += particle.vx * ticks;
+      particle.y += particle.vy * ticks;
+      const band = Math.min(5, Math.round(distance / ring));
+      ctx.fillStyle = ink(band * .14 + kick * .38);
+      ctx.fillText(letters[band], particle.x, particle.y);
+    }
+  }
+
+  function render(delta = 0) {
+    ctx.fillStyle = backdrop;
+    ctx.fillRect(0, 0, width, height);
+    if (mode === 'gravity') {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(15, 40, width - 30, height - 80);
+      ctx.clip();
+      gravity(delta);
+      ctx.restore();
+      drawTitle();
+      return;
+    }
+
+    depths.fill(-Infinity);
+    values.fill(0);
+    if (mode === 'orbit') orbit();
+    else wave();
+
+    ctx.shadowColor = ink(.5);
+    for (let row = 0; row < rows; row++) {
+      const y = originY + row * cellHeight;
+      for (let col = 0; col < cols; col++) {
+        const x = originX + col * cellWidth;
+        const value = values[row * cols + col];
+        if (value > 0) {
+          const level = Math.round(Math.min(1, value) * (glyphs.length - 1));
+          ctx.shadowBlur = value > .75 ? 7 : 0;
+          ctx.fillStyle = ink(.16 + value * .89);
+          ctx.fillText(glyphs[level], x, y);
+        } else if (row % 2 === 0 && col % 2 === 0) {
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = ink(.14 + (pulses.length ? ripple(x, y) * .6 : 0));
+          ctx.fillText((row % 10 === 0 && col % 10 === 0) ? '+' : '·', x, y);
+        }
+      }
+    }
+    ctx.shadowBlur = 0;
+    drawTitle();
+  }
+
+  function animate(now) {
+    const delta = lastFrame ? Math.min(.03, (now - lastFrame) / 1000) : 1 / 60;
+    lastFrame = now;
+    time += delta;
+    const ease = 1 - Math.exp(-delta * 9);
+    pointer.x += (pointer.targetX - pointer.x) * ease;
+    pointer.y += (pointer.targetY - pointer.y) * ease;
+    radiusVelocity += ((1 - radius) * 52 - radiusVelocity * 8) * delta;
+    radius = Math.max(.35, radius + radiusVelocity * delta);
+    pulses = pulses.filter((pulse) => time - pulse.start < 1.55);
+    render(delta);
+    frame = requestAnimationFrame(animate);
+  }
+
+  function setPaused(value) {
+    paused = value;
+    viewport.dataset.paused = String(paused);
+    signal.textContent = paused ? 'HOLD' : 'LIVE';
+    pauseButton.setAttribute('aria-pressed', String(paused));
+    document.querySelector('#pause-label').textContent = paused ? '播放' : '暂停';
+    document.querySelector('#pause-icon').textContent = paused ? '▶' : 'Ⅱ';
+    cancelAnimationFrame(frame);
+    lastFrame = 0;
+    if (!paused) frame = requestAnimationFrame(animate);
+  }
+
+  function selectMode(button) {
+    mode = button.dataset.mode;
+    scopeTitle.textContent = scenes[mode];
+    pulses = [];
+    modeButtons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+    render();
+  }
+
+  function releasePulse(x = width / 2, y = height / 2) {
+    if (paused) setPaused(false);
+    pulses = [...pulses.slice(-3), { x, y, start: time }];
+    radiusVelocity += 5.5;
+  }
+
+  function trackPointer(event) {
+    const bounds = viewport.getBoundingClientRect();
+    pointer.targetX = (event.clientX - bounds.left) / width * 2 - 1;
+    pointer.targetY = (event.clientY - bounds.top) / height * 2 - 1;
+    const format = (value) => `${value >= 0 ? '+' : ''}${value.toFixed(2)}`;
+    coordinates.textContent = `X ${format(pointer.targetX)}  Y ${format(pointer.targetY)}`;
+    return [event.clientX - bounds.left, event.clientY - bounds.top];
+  }
+
+  modeButtons.forEach((button) => button.addEventListener('click', () => selectMode(button)));
+  viewport.addEventListener('pointermove', trackPointer);
+  viewport.addEventListener('pointerleave', () => {
+    pointer.targetX = pointer.targetY = 0;
+    coordinates.textContent = 'X +0.00  Y +0.00';
+  });
+  screen.addEventListener('click', (event) => {
+    const bounds = viewport.getBoundingClientRect();
+    releasePulse(event.clientX - bounds.left, event.clientY - bounds.top);
+  });
+  document.querySelector('#pulse').addEventListener('click', () => releasePulse());
+  pauseButton.addEventListener('click', () => setPaused(!paused));
+  [backgroundColor, glyphColor].forEach((input) => {
+    input.addEventListener('input', () => {
+      updateBackdrop();
+      render();
+    });
+  });
+  [showTitle, previewTitle, previewSubtitle].forEach((input) => {
+    input.addEventListener('input', () => {
+      updateTitle();
+      render();
+    });
+  });
+  density.addEventListener('input', () => {
+    densityValue.value = density.value;
+    resize();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.repeat || event.metaKey || event.ctrlKey || event.altKey || event.target.closest('input')) return;
+    if (event.code === 'Space' && !event.target.closest('button')) {
+      event.preventDefault();
+      setPaused(!paused);
+    }
+    if (['1', '2', '3'].includes(event.key)) selectMode(modeButtons[Number(event.key) - 1]);
+  });
+  reducedMotion.addEventListener('change', (event) => setPaused(event.matches));
+
+  resize();
+  setPaused(paused);
+  scopeTitle.textContent = scenes[mode];
+  densityValue.value = density.value;
+  new ResizeObserver(resize).observe(viewport);
+}
+initGlyphField();</script>
+</body>
+</html>

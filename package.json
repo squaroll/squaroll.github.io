@@ -1,0 +1,13 @@
+{
+  "name": "squaroll.github.io",
+  "version": "1.0.0",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/squaroll/squaroll.github.io.git"
+  },
+  "bugs": {
+    "url": "https://github.com/squaroll/squaroll.github.io/issues"
+  },
+  "homepage": "https://github.com/squaroll/squaroll.github.io#readme"
+}

@@ -1,31 +1,57 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-    <head>
-        <meta charset="UTF-8">
-        <title>squaroll's site</title>
-        <link rel="stylesheet" href="./css/styles.css">
-        <script src="scripts/index.js" defer></script>
-    </head>
-    <body>
-
-        <section>
-           <p style="font-size: larger;">Welcome! 这里是squaroll的个人网站，欢迎来访🤗</p> 
-        </section>
-
-        <section class="pages">
-            <div class="subPage">
-                <a href="./blog.html">文章</a>
-            </div>
-            <div class="subPage">
-                <a href="./work.html">作品</a>
-            </div>
-            <div class="subPage">
-                <a href="./about.html">关于</a>
-            </div>
-        </section>
-
-        <footer>
-            <p>squaroll's site - 2026</p>
-        </footer>
-    </body>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>~/squaroll.site</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="scripts/index.js"></script>
+  <script defer src="scripts/plane-cursor.js"></script>
+</head>
+<body>
+  <canvas class="glyph-field" aria-hidden="true"></canvas>
+  <main class="home">
+    <h1 class="wordmark" aria-label="~/squaroll.site">
+      <span class="wordmark-start" aria-hidden="true"><span class="wordmark-text"><span class="wordmark-prefix">~/</span>squa</span><span class="wordmark-caret"></span></span><span class="wordmark-end" aria-hidden="true"><span class="wordmark-text">roll.site</span></span>
+    </h1>
+    <nav class="orbit-nav" aria-label="Site sections">
+      <div class="orbit-entry orbit-notes"><a href="notes.html">notes</a></div>
+      <div class="orbit-entry orbit-lab"><a href="lab.html">lab</a></div>
+      <div class="orbit-entry orbit-art"><a href="art.html">art</a></div>
+      <div class="orbit-entry orbit-about"><a href="about.html">about</a></div>
+      <div class="orbit" role="img" tabindex="0"
+        aria-label="Animated blue glyph torus. Drag to rotate. Press Enter to send a ripple."></div>
+    </nav>
+  </main>
+  <svg class="plane-cursor" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+    <defs>
+      <!-- Match the static cursor in src/paper-plane-cursor-standard-angle.svg. -->
+      <path id="cursor-plane-shape" transform="translate(4 4) rotate(20) scale(.95) translate(-4 -4)" d="M5.45 4.45 27.1 12.8
+        Q29.65 13.8 26.8 15.25
+        C19.7 18 17.15 18.85 14.9 25.2
+        Q13.9 28.1 12.8 25.35
+        L4.25 5.55
+        Q3.5 3.7 5.45 4.45Z"/>
+      <mask id="cursor-plane-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32">
+        <use href="#cursor-plane-shape" fill="white"/>
+      </mask>
+      <radialGradient id="cursor-wave-blue">
+        <stop offset=".5"/>
+        <stop offset="1" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="cursor-wave-green" class="plane-cursor-green">
+        <stop offset=".5"/>
+        <stop offset="1" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <g fill="none" stroke-linejoin="round">
+      <use href="#cursor-plane-shape" stroke="#000" stroke-width="7"/>
+      <use href="#cursor-plane-shape" stroke="#fff" stroke-width="3.8"/>
+    </g>
+    <g mask="url(#cursor-plane-mask)">
+      <rect class="plane-cursor-ink" width="32" height="32"/>
+      <g class="plane-cursor-waves"></g>
+    </g>
+  </svg>
+</body>
 </html>
