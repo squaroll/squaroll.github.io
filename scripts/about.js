@@ -3,37 +3,6 @@ import { createAppleModel, createAppleRenderer } from './apple-model.js';
 // Stagger glyph changes across the grid without changing the sampled lighting.
 const glyphThresholds = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
-const disclosure = document.querySelector('.about-disclosure');
-const trigger = disclosure.querySelector('button');
-const links = disclosure.querySelector('ul');
-
-function showLinks(open) {
-  trigger.setAttribute('aria-expanded', String(open));
-  links.hidden = !open;
-}
-
-disclosure.addEventListener('pointerenter', (event) => {
-  if (event.pointerType === 'mouse') showLinks(true);
-});
-disclosure.addEventListener('pointerleave', (event) => {
-  if (event.pointerType === 'mouse' && !links.contains(document.activeElement)) showLinks(false);
-});
-trigger.addEventListener('click', (event) => {
-  // Hover already opened the list for a mouse. Touch and keyboard toggle it.
-  showLinks(event.pointerType === 'mouse' || links.hidden);
-});
-disclosure.addEventListener('focusout', (event) => {
-  if (!disclosure.contains(event.relatedTarget) && !disclosure.matches(':hover')) showLinks(false);
-});
-document.addEventListener('pointerdown', (event) => {
-  if (!disclosure.contains(event.target)) showLinks(false);
-});
-disclosure.addEventListener('keydown', (event) => {
-  if (event.key !== 'Escape' || links.hidden) return;
-  trigger.focus();
-  showLinks(false);
-});
-
 function initApple(button, renderer) {
   const canvas = button.querySelector('canvas');
   const ctx = canvas.getContext('2d');
@@ -245,17 +214,8 @@ function initAboutArtwork() {
     requestAnimationFrame(animate);
   }
 
-  document.addEventListener('click', (event) => {
-    if (event.defaultPrevented) return;
-    const bounds = canvas.getBoundingClientRect();
-    let x = event.clientX;
-    let y = event.clientY;
-    if (event.detail === 0 && event.target instanceof Element) {
-      const target = event.target.getBoundingClientRect();
-      x = target.left + target.width / 2;
-      y = target.top + target.height / 2;
-    }
-    ripples.add(x - bounds.left, y - bounds.top, performance.now() / 1000);
+  listenForGlyphClicks(canvas, (x, y) => {
+    ripples.add(x, y, performance.now() / 1000);
   });
 
   resize();

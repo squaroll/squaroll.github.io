@@ -5,19 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>~/squaroll/about</title>
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/terminal-nav.css">
   <link rel="stylesheet" href="css/about.css">
   <script src="scripts/about-intro.js"></script>
+  <script defer src="scripts/terminal-nav.js"></script>
   <script defer src="scripts/glyph-ink.js"></script>
   <script defer src="scripts/plane-cursor.js"></script>
   <script type="module" src="scripts/about.js"></script>
 </head>
 <body class="about-page">
   <canvas class="glyph-field" aria-hidden="true"></canvas>
-  <nav class="about-nav" aria-label="Site sections" data-about-type>
-    <span class="about-path text-cursor" aria-hidden="true">~/</span><a href="index.html" aria-label="squaroll">squaroll</a><span class="about-path text-cursor" aria-hidden="true">/</span>
-    <div class="about-disclosure">
-      <button class="about-trigger" type="button" aria-label="about" aria-current="page" aria-expanded="false" aria-controls="about-links">about</button>
-      <ul class="about-links" id="about-links" hidden>
+  <nav class="terminal-nav" aria-label="Site sections" data-about-type>
+    <span class="terminal-path text-cursor" aria-hidden="true">~/</span><a href="index.html" aria-label="squaroll">squaroll</a><span class="terminal-path text-cursor" aria-hidden="true">/</span>
+    <div class="terminal-disclosure">
+      <button class="terminal-trigger" type="button" aria-label="about" aria-current="page" aria-expanded="false" aria-controls="terminal-links">about</button>
+      <ul class="terminal-links" id="terminal-links" hidden>
         <li><a href="notes.html">notes</a></li>
         <li><a href="lab.html">lab</a></li>
         <li><a href="art.html">art</a></li>

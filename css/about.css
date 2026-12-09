@@ -1,10 +1,3 @@
-@font-face {
-  font-family: "Squaroll CJK";
-  src: url("../fonts/about-cjk.woff2") format("woff2");
-  font-weight: 550;
-  font-display: swap;
-}
-
 .about-page {
   --ink: #0a1433;
   --lime: #c6fa00;
@@ -14,57 +7,6 @@
   flex-direction: column;
   align-items: stretch;
   overflow-x: clip;
-}
-
-.about-nav {
-  --row-height: 1.42em;
-  --row-gap: .12em;
-  position: absolute;
-  z-index: 2;
-  inset: clamp(.6rem, 1.45vw, .875rem) auto auto 2vw;
-  display: flex;
-  align-items: baseline;
-  font-size: clamp(1.125rem, 2.02vw, 2.5rem);
-  font-weight: 700;
-  line-height: 1;
-}
-
-.about-path { color: var(--lime); }
-.about-disclosure { position: relative; }
-
-.about-nav :is(a, button) {
-  display: flex;
-  align-items: center;
-  height: var(--row-height);
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-decoration: none;
-  cursor: inherit;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.about-links {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  display: grid;
-  gap: var(--row-gap);
-  min-width: 100%;
-  margin: 0;
-  padding: var(--row-gap) 0 0;
-  background: #fff;
-  list-style: none;
-}
-
-.about-links[hidden] { display: none; }
-
-.about-nav :is(a, button):is(:focus-visible, :active) { background: var(--lime); }
-
-@media (hover: hover) {
-  .about-nav :is(a, button):hover { background: var(--lime); }
 }
 
 .about-main {
@@ -200,5 +142,4 @@
 
 @media (max-width: 42rem) {
   .about-page { --apple-size: min(40vw, 39svh); }
-  .about-nav { left: 4vw; }
 }

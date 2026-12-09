@@ -111,7 +111,9 @@ function initPlaneCursor() {
       reset();
       return;
     }
-    setMode(event.target?.closest?.('.text-cursor') ? text : plane);
+    const textTarget = event.target?.closest?.('.text-cursor');
+    const control = event.target?.closest?.('a[href], button, summary');
+    setMode(textTarget && !control ? text : plane);
     cursor.style.translate = `${x - mode.x}px ${y - mode.y}px`;
     if (!visible) {
       visible = true;

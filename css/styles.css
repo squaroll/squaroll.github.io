@@ -5,6 +5,13 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Squaroll CJK";
+  src: url("../fonts/about-cjk.woff2") format("woff2");
+  font-weight: 550;
+  font-display: swap;
+}
+
 * { box-sizing: border-box; }
 
 body {
@@ -68,6 +75,32 @@ body.is-plane-cursor-visible .plane-cursor.is-pressed {
   inset: 0;
   width: 100%;
   height: 100%;
+  pointer-events: none;
+}
+
+body:has(> .glyph-field[data-glyph-background]) { isolation: isolate; }
+
+.glyph-field[data-glyph-background] {
+  position: fixed;
+  z-index: -1;
+}
+
+.section-main {
+  width: min(100%, 75rem);
+  padding: 5rem clamp(1rem, 5vw, 5rem);
+}
+
+.section-main a { color: inherit; }
+
+.page-intro-pending [data-page-type] { visibility: hidden; }
+.page-type-glyph { opacity: 0; }
+.page-type-current { position: relative; }
+.page-type-current::after {
+  position: absolute;
+  inset: .05em auto .05em 100%;
+  width: .55em;
+  background: var(--lime);
+  content: "";
   pointer-events: none;
 }
 

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>~/squaroll/notes</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/terminal-nav.css">
+  <link rel="stylesheet" href="css/notes.css">
+  <link rel="stylesheet" href="scripts/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/note-reader.css">
+  <script src="scripts/page-intro.js" data-manual></script>
+  <script defer src="scripts/glyph-ink.js"></script>
+  <script defer src="scripts/plane-cursor.js"></script>
+  <script type="module" src="scripts/notes.js"></script>
+  <script type="module" src="scripts/terminal-nav.js"></script>
+</head>
+<body class="notes-page">
+  <canvas class="glyph-field" data-glyph-background aria-hidden="true"></canvas>
+  <nav class="terminal-nav" aria-label="站点路径" data-page-type>
+    <span class="terminal-path text-cursor" aria-hidden="true">~/</span><a href="index.html">squaroll</a><span class="terminal-path text-cursor" aria-hidden="true">/</span>
+    <div class="terminal-disclosure">
+      <button class="terminal-trigger" type="button" aria-current="page" aria-expanded="false" aria-controls="section-links">notes</button>
+      <ul class="terminal-links" id="section-links" hidden>
+        <li><a href="about.html">about</a></li>
+        <li><a href="lab.html">lab</a></li>
+        <li><a href="art.html">art</a></li>
+      </ul>
+    </div>
+    <a id="notes-index" href="notes.html" hidden>notes</a>
+    <span class="terminal-path text-cursor" id="notes-separator" aria-hidden="true" hidden>/</span><a id="topic-path" hidden></a><span class="terminal-path text-cursor" id="topic-note-separator" aria-hidden="true" hidden>/</span><a id="note-path" aria-current="page" hidden></a>
+  </nav>
+  <main class="notes-main">
+    <section class="notes-directory" aria-label="按时间浏览笔记" tabindex="0">
+      <ul class="notes-tree" id="notes-tree"></ul>
+      <ul class="notes-articles" id="topic-articles" hidden></ul>
+      <p class="notes-empty" id="notes-empty" role="status" hidden>没有匹配的笔记。</p>
+      <noscript><p>请启用 JavaScript 以浏览和搜索笔记。</p></noscript>
+    </section>
+    <aside class="notes-sidebar" data-page-type>
+      <nav class="notes-topics" aria-labelledby="topics-title">
+        <h2 id="topics-title"><span class="terminal-path" aria-hidden="true">/</span> 专题</h2>
+        <ul id="topic-links"></ul>
+      </nav>
+      <fieldset class="notes-tags" id="timeline-tags" hidden>
+        <legend><span class="terminal-path" aria-hidden="true">/</span> 标签</legend>
+        <div id="tag-options"><button id="reset-tags" type="button" aria-pressed="true">全部</button></div>
+      </fieldset>
+    </aside>
+  </main>
+  <main class="note-reader" hidden>
+    <nav class="note-outline" aria-label="文章目录" hidden></nav>
+    <article class="note-article" aria-labelledby="note-title">
+      <h1 class="text-cursor" id="note-title" data-page-type></h1>
+      <p id="note-status" role="status"></p>
+    </article>
+  </main>
+  <div class="notes-search" role="search" data-page-type>
+    <label for="note-query"><span aria-hidden="true">&gt; </span>搜索笔记:</label>
+    <div class="notes-search-field">
+      <input id="note-query" class="text-cursor" type="search" autocomplete="off" spellcheck="false" aria-controls="notes-tree">
+      <span class="notes-search-measure" aria-hidden="true"></span>
+      <span class="notes-search-caret" aria-hidden="true"></span>
+    </div>
+  </div>
+</body>
+</html>

@@ -2,6 +2,9 @@
   "name": "squaroll.github.io",
   "version": "1.0.0",
   "private": true,
+  "scripts": {
+    "notes:index": "node scripts/index-notes.mjs"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/squaroll/squaroll.github.io.git"

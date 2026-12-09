@@ -213,7 +213,7 @@ function initGlyphField() {
   }
 
   function releasePulse(x, y) {
-    if (orbitVisible) ripples.add(x, y, time);
+    ripples.add(x, y, time);
   }
 
   orbitRegion.addEventListener('pointerdown', (event) => {
@@ -249,10 +249,9 @@ function initGlyphField() {
   orbitRegion.addEventListener('pointerleave', () => {
     pointer.targetX = pointer.targetY = 0;
   });
-  document.addEventListener('click', (event) => {
+  listenForGlyphClicks(canvas, (x, y, event) => {
     if (event.target === orbitRegion && event.detail > 0 && ignoreOrbitClick) return;
-    const bounds = canvas.getBoundingClientRect();
-    releasePulse(event.clientX - bounds.left, event.clientY - bounds.top);
+    releasePulse(x, y);
   });
   orbitRegion.addEventListener('keydown', (event) => {
     if (event.key !== 'Enter' || event.repeat) return;
@@ -266,10 +265,10 @@ function initGlyphField() {
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
   observer.observe(orbitRegion);
+  requestAnimationFrame(animate);
   return () => {
     orbitVisible = true;
     fadeStart = performance.now();
-    requestAnimationFrame(animate);
     render();
   };
 }

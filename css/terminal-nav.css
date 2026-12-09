@@ -1,0 +1,54 @@
+.terminal-nav {
+  --row-height: 1.42em;
+  --terminal-top: clamp(.6rem, 1.45vw, .875rem);
+  --terminal-left: 2vw;
+  position: absolute;
+  z-index: 2;
+  inset: var(--terminal-top) auto auto var(--terminal-left);
+  display: flex;
+  align-items: baseline;
+  font-size: clamp(1.125rem, 2.02vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.terminal-path { color: var(--lime); }
+.terminal-disclosure { display: flex; align-items: center; }
+
+.terminal-nav :is(a, button) {
+  display: flex;
+  align-items: center;
+  height: var(--row-height);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.terminal-links {
+  display: flex;
+  align-items: center;
+  gap: .6em;
+  margin: 0;
+  padding: 0 0 0 .65em;
+  list-style: none;
+}
+
+.terminal-links[hidden] { display: none; }
+
+.terminal-nav :is(a, button):is(:focus-visible, :active) { background: var(--lime); }
+
+@media (hover: hover) {
+  .terminal-nav :is(a, button):hover { background: var(--lime); }
+}
+
+@media (max-width: 42rem) {
+  .terminal-nav {
+    --terminal-left: 4vw;
+    font-size: clamp(.75rem, 4.65vw, 1.125rem);
+  }
+}

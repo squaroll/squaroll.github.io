@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const nodes = [];
     while (walker.nextNode()) {
       const node = walker.currentNode;
-      if (!node.parentElement.closest('.about-links, .about-bio-caret')) nodes.push(node);
+      if (!node.parentElement.closest('.terminal-links, .about-bio-caret')) nodes.push(node);
     }
 
     for (const node of nodes) {

@@ -1,0 +1,290 @@
+.note-page {
+  --branch-blue: #173cff;
+  --note-header-height: 3.2rem;
+  display: block;
+  height: auto;
+  overflow: visible;
+  background: #fff;
+}
+
+.note-page .terminal-nav {
+  position: sticky;
+  inset: 0 auto auto;
+  max-width: none;
+  padding: var(--terminal-top) var(--terminal-left) 0;
+  background: #fff;
+}
+
+.note-page .terminal-nav a {
+  height: auto;
+  min-width: 0;
+  min-height: var(--row-height);
+  overflow-wrap: anywhere;
+}
+
+html:has(> .note-page),
+.note-page,
+.note-page * { scrollbar-width: none; }
+
+html:has(> .note-page)::-webkit-scrollbar,
+.note-page::-webkit-scrollbar,
+.note-page ::-webkit-scrollbar { display: none; }
+
+.note-page .glyph-field { opacity: .55; }
+
+.note-reader {
+  display: grid;
+  grid-template-columns: minmax(0, 19.7vw) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1.4rem, 2.65vw, 3rem);
+  max-width: 108rem;
+  margin-inline: auto;
+  padding: clamp(1.6rem, 2.75vw, 2.8rem) 7.9vw 40vh 3.3vw;
+}
+
+.note-article {
+  --note-block-bg: #ebf3ff;
+  --note-block-radius: clamp(1.75rem, 4vw, 3.25rem);
+  --note-code-font: "Squaroll Mono", "Notes CJK", ui-monospace, monospace;
+  grid-column: 2;
+  min-width: 0;
+  font-family: "Ubuntu Sans", system-ui, "Notes CJK", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: clamp(1rem, 1.52vw, 1.5rem);
+  font-weight: 450;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.note-article :is(h1, h2, h3, h4, h5, h6) {
+  margin: 1.4em 0 .52em;
+  font-family: inherit;
+  font-weight: 700;
+  line-height: 1.22;
+  scroll-margin-block-start: calc(var(--note-header-height) + .75rem);
+}
+
+.note-article h1 {
+  margin: .12em 0 .72em;
+  font-size: clamp(2rem, 3.3vw, 3.7rem);
+}
+
+.note-article h2 { font-size: 1.55em; }
+.note-article h3 { font-size: 1.25em; }
+.note-article h4 { font-size: 1.1em; }
+.note-article h5, .note-article h6 { font-size: 1em; }
+
+.note-article :is(h2, h3, h4, h5, h6)::before {
+  margin-inline-end: .43em;
+  color: var(--branch-blue);
+  font-family: "Squaroll Mono", monospace;
+}
+
+.note-article h2::before { content: ">" / ""; }
+.note-article h3::before { content: ">>" / ""; }
+.note-article h4::before { content: ">>>" / ""; }
+.note-article h5::before { content: ">>>>" / ""; }
+.note-article h6::before { content: ">>>>>" / ""; }
+
+.note-article p { margin: 0; }
+.note-article details { margin-block: .65em; }
+.note-article summary { width: fit-content; cursor: inherit; font-weight: 650; }
+.note-article details[open] > summary { margin-block-end: .3em; }
+.note-article hr { margin: 1.65em 0 1.05em; border: 0; border-block-start: 2px solid var(--branch-blue); }
+.note-article a {
+  padding: .08em .12em;
+  color: var(--branch-blue);
+  text-underline-offset: .15em;
+  cursor: var(--plane-cursor), pointer;
+}
+
+.note-page.is-plane-cursor-visible .note-article a { cursor: none; }
+.note-article :is(img, video) { max-width: 100%; height: auto; }
+
+.note-article code {
+  font-family: var(--note-code-font);
+  font-size: .88em;
+}
+
+.note-article :not(pre) > code {
+  padding: .08em .24em;
+  border-radius: 0 .24em 0 .24em;
+  background: var(--note-block-bg);
+}
+
+.note-article .note-block {
+  margin: 1.35em 0 .95em;
+  padding: .95em clamp(.8em, 2.2vw, 1.3em) 1.1em;
+  border-radius: 0 var(--note-block-radius) 0 var(--note-block-radius);
+  background: var(--note-block-bg);
+}
+
+.note-article .note-block-math { background: transparent; }
+
+.note-article .note-block-heading {
+  margin: 0 0 .55em;
+  font-size: .9em;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.note-article .note-block-heading::before {
+  margin-inline-end: .6em;
+  color: var(--branch-blue);
+  font-family: "Squaroll Mono", monospace;
+  content: ">>>" / "";
+}
+
+.note-article .note-block-heading:empty::before { margin-inline-end: 0; }
+.note-block > :last-child { margin-block: 0; }
+.note-block > blockquote { margin-inline: 0; }
+.note-block blockquote > :last-child { margin-block-end: 0; }
+.note-block blockquote blockquote { margin-inline: .85em 0; }
+.note-block > :is(ul, ol) { padding-inline-start: 1.45em; }
+.note-article :is(ul, ol) > li::marker {
+  color: var(--branch-blue);
+  font-family: "Squaroll Mono", ui-monospace, monospace;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.note-block li + li { margin-block-start: .28em; }
+
+.note-table-scroll,
+.note-article pre {
+  overflow: auto;
+  overflow-wrap: normal;
+}
+
+.note-block table { width: 100%; border-collapse: collapse; }
+.note-block :is(th, td) { padding: .36em .72em; vertical-align: top; }
+.note-block :is(th, td):first-child { padding-inline-start: 0; }
+.note-block :is(th, td):last-child { padding-inline-end: 0; }
+
+.note-article pre {
+  display: flex;
+  font-family: var(--note-code-font);
+  font-size: .88em;
+  line-height: 1.55;
+  tab-size: 4;
+}
+
+.note-article pre code { flex: none; font: inherit; }
+
+.note-code-lines {
+  position: sticky;
+  inset-inline-start: 0;
+  flex: none;
+  padding-inline-end: .95em;
+  background: var(--note-block-bg);
+  color: #506995;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+  user-select: none;
+}
+
+.note-code-lines::before { content: attr(data-line-numbers); }
+
+.note-article pre :is(.hljs-comment, .hljs-quote) { color: #535d72; }
+.note-article pre :is(.hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-meta) { color: #873060; }
+.note-article pre :is(.hljs-string, .hljs-regexp, .hljs-addition) { color: #166444; }
+.note-article pre :is(.hljs-number, .hljs-symbol, .hljs-deletion) { color: #8d4513; }
+.note-article pre :is(.hljs-title, .hljs-built_in, .hljs-type, .hljs-attribute, .hljs-attr) { color: #2649a2; }
+.note-article pre .hljs-emphasis { font-style: italic; }
+.note-article pre .hljs-strong { font-weight: bold; }
+
+.note-math-display {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.note-math-display .katex-display { margin: .3em 0; text-align: start; }
+.note-math-display .katex-display > .katex { text-align: start; }
+
+.note-outline {
+  --fork: 1.7em;
+  --branch-y: .8em;
+  --line: 2px;
+  --child-inset: calc((var(--fork) + var(--line)) / -2);
+  grid-column: 1;
+  grid-row: 1;
+  position: sticky;
+  top: calc(var(--note-header-height) + .75rem);
+  max-height: calc(100dvh - var(--note-header-height) - 1.5rem);
+  margin-block-start: 1.25em;
+  padding-inline-end: .35em;
+  overflow: auto;
+  font-size: clamp(.85rem, 1.12vw, 1.12rem);
+  font-weight: 650;
+}
+
+.note-outline ul { margin: 0; padding: 0; list-style: none; }
+.note-outline li { position: relative; padding-inline-start: var(--fork); }
+.note-outline-row { position: relative; padding-block-end: .52em; }
+
+.note-outline li::before,
+.note-outline li::after,
+.note-outline-row:has(+ .note-outline-children:not([inert]))::before {
+  position: absolute;
+  inset-inline-start: 0;
+  background: var(--branch-blue);
+  content: "";
+  pointer-events: none;
+}
+
+.note-outline li::before { inset-block: 0; width: var(--line); }
+.note-outline > ul > li:first-child::before { inset-block-start: .22em; }
+.note-outline li:last-child::before { height: calc(var(--branch-y) + var(--line)); }
+.note-outline > ul > li:only-child::before { height: calc(var(--branch-y) - .22em + var(--line)); }
+.note-outline li::after { top: var(--branch-y); width: var(--fork); height: var(--line); }
+.note-outline-row:has(+ .note-outline-children:not([inert]))::before {
+  inset-block: var(--branch-y) 0;
+  inset-inline-start: var(--child-inset);
+  width: var(--line);
+}
+
+.note-outline-children {
+  display: grid;
+  grid-template-rows: 1fr;
+  margin-inline-start: var(--child-inset);
+  transition: grid-template-rows var(--notes-folder-motion) ease, opacity 200ms ease, visibility 0s;
+}
+
+.note-outline-children[inert] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition-delay: 0s, 0s, var(--notes-folder-motion);
+}
+
+.notes-tree-reset .note-outline-children { transition: none; }
+.note-outline-children > ul { min-block-size: 0; overflow: hidden; }
+
+.note-outline a {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  padding: .08em .42em;
+  color: inherit;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+@media (max-width: 44rem) {
+  .note-reader {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .85rem;
+    padding-inline: max(1rem, 4vw);
+  }
+
+  .note-article { grid-column: 1; }
+  .note-outline {
+    --fork: 1.25em;
+    position: static;
+    max-height: none;
+    margin-block-start: 0;
+    padding: .15em 0 0 .25em;
+    overflow: visible;
+  }
+}

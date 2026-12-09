@@ -1,0 +1,6 @@
+notes-folder.svg and notes-folder-open.svg are unmodified Adwaita symbolic icons
+by the GNOME Project (https://www.gnome.org/), distributed here under
+Creative Commons Attribution-ShareAlike 3.0 United States
+(https://creativecommons.org/licenses/by-sa/3.0/us/).
+
+Source: https://gitlab.gnome.org/GNOME/adwaita-icon-theme

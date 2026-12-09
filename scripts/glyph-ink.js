@@ -95,3 +95,56 @@ function createGlyphRipples() {
     },
   };
 }
+
+function listenForGlyphClicks(canvas, onClick) {
+  document.addEventListener('click', (event) => {
+    if (event.defaultPrevented) return;
+    const bounds = canvas.getBoundingClientRect();
+    const target = event.detail === 0 && event.target instanceof Element
+      ? event.target.getBoundingClientRect()
+      : null;
+    const x = target ? target.left + target.width / 2 : event.clientX;
+    const y = target ? target.top + target.height / 2 : event.clientY;
+    onClick(x - bounds.left, y - bounds.top, event);
+  });
+}
+
+function initGlyphBackground(canvas) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const ripples = createGlyphRipples();
+  let width, height, grid;
+  let frame = 0;
+
+  function paint(now) {
+    ripples.advance(now / 1000);
+    ctx.clearRect(0, 0, width, height);
+    paintGlyphDots(ctx, grid, ripples);
+    frame = ripples.active ? requestAnimationFrame(paint) : 0;
+  }
+
+  function resize() {
+    ({ width, height } = canvas.getBoundingClientRect());
+    const scale = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    grid = createGlyphGrid(width, height, width);
+    if (!frame) paint(performance.now());
+  }
+
+  listenForGlyphClicks(canvas, (x, y) => {
+    ripples.add(x, y, performance.now() / 1000);
+    if (!frame) frame = requestAnimationFrame(paint);
+  });
+  resize();
+  new ResizeObserver(resize).observe(canvas);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const canvas = document.querySelector('.glyph-field[data-glyph-background]');
+  if (canvas) initGlyphBackground(canvas);
+});

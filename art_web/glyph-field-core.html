@@ -4,9 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Glyph Field — 单栏字符画</title>
+<link rel="stylesheet" href="../css/styles.css">
+<script src="../scripts/page-intro.js"></script>
+<script defer src="../scripts/glyph-ink.js"></script>
 <style>
   * { box-sizing: border-box; }
-  body { margin: 0; padding: clamp(12px, 4vw, 48px); color: #192b20; background: #f3f2e9; font: 15px system-ui, sans-serif; }
+  body { display: block; margin: 0; padding: clamp(12px, 4vw, 48px); color: #192b20; background: #f3f2e9; cursor: auto; font: 15px system-ui, sans-serif; }
   .instrument { max-width: 1080px; margin: auto; }
   .modes, .controls, .title-controls { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0; align-items: center; }
   button { color: inherit; font: inherit; cursor: pointer; padding: 7px 10px; border: 1px solid #9aa69a; background: transparent; }
@@ -33,7 +36,8 @@
 </style>
 </head>
 <body>
-<section class="instrument" aria-label="字符画实验台"><nav class="modes" aria-label="实验模式">
+<canvas class="glyph-field" data-glyph-background aria-hidden="true"></canvas>
+<section class="instrument" aria-label="字符画实验台"><nav class="modes" aria-label="实验模式" data-page-type>
           <button class="mode" data-mode="orbit" aria-pressed="true"><span class="mode-symbol" aria-hidden="true">◉</span><span>轨道<span class="translation">ORBIT</span></span><kbd>1</kbd></button>
           <button class="mode" data-mode="wave" aria-pressed="false"><span class="mode-symbol" aria-hidden="true">≋</span><span>干涉<span class="translation">WAVE</span></span><kbd>2</kbd></button>
           <button class="mode" data-mode="gravity" aria-pressed="false"><span class="mode-symbol" aria-hidden="true">⊕</span><span>引力<span class="translation">GRAVITY</span></span><kbd>3</kbd></button>
@@ -42,20 +46,20 @@
           <canvas id="title-canvas" class="title-canvas" aria-hidden="true" style="height: 200.797px;"></canvas>
           <span id="preview-copy" class="sr-only">Squaroll's Site。welcome to my world!</span>
           <div class="viewport" id="viewport" data-paused="false">
-            <div class="scope-header" aria-hidden="true"><span id="scope-title">ORBIT / TOROID</span><span><i></i><span id="signal">LIVE</span></span></div>
+            <div class="scope-header" aria-hidden="true" data-page-type><span id="scope-title">ORBIT / TOROID</span><span><i></i><span id="signal">LIVE</span></span></div>
             <canvas id="canvas" aria-hidden="true"></canvas>
             <div class="reticle" aria-hidden="true">+</div>
             <div class="scope-footer" aria-hidden="true"><span id="grid-size">106 × 39 GLYPHS</span><span id="coordinates">X +0.00  Y +0.00</span></div>
           </div>
         </div>
-        <div class="controls">
+        <div class="controls" data-page-type>
           <button id="pulse" class="pulse" type="button"><span aria-hidden="true">ϟ</span> 释放脉冲</button>
           <label class="density">密度 <input id="density" type="range" min="30" max="100" value="79"><output id="density-value" for="density">79</output></label>
           <label class="color-control">背景 <input id="background-color" type="color" value="#ffffff" aria-label="背景颜色"></label>
           <label class="color-control">字符 <input id="glyph-color" type="color" value="#006eff" aria-label="字符颜色"></label>
           <button id="pause" class="utility pause" type="button" aria-pressed="false"><span id="pause-icon" aria-hidden="true">Ⅱ</span><span id="pause-label">暂停</span></button>
         </div>
-        <div class="title-controls">
+        <div class="title-controls" data-page-type>
           <label class="title-toggle"><input id="show-title" type="checkbox" checked=""> 显示顶部标题</label>
           <label class="title-field">标题 <input id="preview-title" type="text" value="Squaroll's Site" maxlength="32" placeholder="留空隐藏"></label>
           <label class="title-field">小标题 <input id="preview-subtitle" type="text" value="welcome to my world!" maxlength="42" placeholder="留空隐藏"></label>
