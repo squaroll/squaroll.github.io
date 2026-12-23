@@ -1,19 +1,20 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>~/squaroll/art</title>
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/art-transition.css">
+  <script src="scripts/art-transition.js"></script>
   <link rel="stylesheet" href="css/terminal-nav.css">
-  <script src="scripts/page-intro.js"></script>
-  <script defer src="scripts/glyph-ink.js"></script>
+  <link rel="stylesheet" href="css/art.css">
+  <script defer src="scripts/terminal-nav.js"></script>
   <script defer src="scripts/plane-cursor.js"></script>
-  <script type="module" src="scripts/terminal-nav.js"></script>
+  <script type="module" src="scripts/art.js"></script>
 </head>
 <body>
-  <canvas class="glyph-field" data-glyph-background aria-hidden="true"></canvas>
-  <nav class="terminal-nav" aria-label="Site sections" data-page-type>
+  <nav class="terminal-nav" aria-label="网站导航" data-page-type>
     <span class="terminal-path" aria-hidden="true">~/</span><a href="index.html">squaroll</a><span class="terminal-path" aria-hidden="true">/</span>
     <div class="terminal-disclosure">
       <button class="terminal-trigger" type="button" aria-current="page" aria-expanded="false" aria-controls="section-links">art</button>
@@ -24,9 +25,10 @@
       </ul>
     </div>
   </nav>
-  <main class="section-main" data-page-type>
-    <h1>art</h1>
-    <a href="art_web/glyph-field-core.html">Glyph Field</a>
+  <main>
+    <canvas id="shelf" tabindex="0" aria-label="画册书架，方向键选书或翻页，回车打开，Esc 归还"></canvas>
+    <button id="close" hidden aria-label="放回书架">×</button>
+    <span class="status" aria-live="polite"></span>
   </main>
 </body>
 </html>

@@ -1,0 +1,18 @@
+body { background: #080809; color: white; overflow: hidden; }
+.terminal-nav :is(a, button):is(:hover,:focus-visible,:active) { color: var(--ink); }
+#shelf { display: block; width: 100vw; height: 100dvh; outline: none; touch-action: manipulation; }
+#close {
+  position: fixed; right: 3vw; top: 1.2vh;
+  width: 46px; height: 46px; background: none; border: none;
+  font: inherit; font-size: 32px; color: inherit; cursor: inherit;
+}
+#close:is(:hover,:focus-visible) { color: var(--lime); }
+.status { position: absolute; width: 1px; height: 1px; overflow: hidden; top: 0; }
+@media(max-width: 42rem) {
+  .terminal-links { position: absolute; top: 100%; left: 0; background: #080809; }
+}
+
+body { --plane-cursor: url("../src/plane-mono.svg") 2 3; }
+.plane-cursor { --plane-ink: #151515; --plane-pressed-ink: #fff; }
+#shelf { opacity: 0; }
+#shelf.ready { opacity: 1; transition: opacity 460ms ease-out; }

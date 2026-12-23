@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>~/squaroll/art</title>
+  <link rel="stylesheet" href="../../css/terminal-nav.css">
+  <link rel="stylesheet" href="../../css/studio.css">
+  <script src="../../scripts/page-intro.js"></script>
+  <script defer src="../../scripts/terminal-nav.js"></script>
+  <script defer src="../../scripts/studio.js"></script>
+</head>
+<body class="art">
+  <canvas aria-label="拖动云层，滚动调节色彩"></canvas>
+  <nav class="terminal-nav" aria-label="网站导航" data-page-type>
+    <span class="terminal-path" aria-hidden="true">~/</span><a href="../../index.html">squaroll</a><span class="terminal-path" aria-hidden="true">/</span>
+    <div class="terminal-disclosure">
+      <button class="terminal-trigger" type="button" aria-current="page" aria-expanded="false" aria-controls="section-links">art</button>
+      <ul class="terminal-links" id="section-links" hidden>
+        <li><a href="../../notes.html">notes</a></li>
+        <li><a href="lab.html">lab</a></li>
+        <li><a href="../../about.html">about</a></li>
+      </ul>
+    </div>
+  </nav>
+  <main id="art">
+    <h1 lang="en"><button id="reveal" aria-expanded="false" aria-controls="collections" aria-label="art · 展开作品集">art</button></h1>
+    <nav id="collections" class="collections" inert aria-label="作品集">
+      <a href="#painting" aria-label="绘画作品集 Painting"><span>painting</span></a>
+      <a href="#digital" aria-label="数字艺术作品集 Digital Art"><span>digital art</span></a>
+    </nav>
+    <section id="painting" class="gallery" hidden>
+      <a href="#art">art</a>
+      <h2 tabindex="-1">Painting</h2>
+      <p>绘画作品待展出</p>
+    </section>
+    <section id="digital" class="gallery" hidden>
+      <a href="#art">art</a>
+      <h2 tabindex="-1">Digital Art</h2>
+      <a class="work" href="../../art_web/glyph-field-core.html">Glyph Field</a>
+    </section>
+  </main>
+</body>
+</html>
+

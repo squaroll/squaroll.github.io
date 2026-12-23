@@ -1,0 +1,7 @@
+main { text-align: center; }
+h1 { margin: 0; font-size: min(14vw, 11vh); line-height: 1; letter-spacing: -.07em; }
+h1 span { color: var(--lime); }
+h1 i { display: inline-block; margin-left: .09em; width: .09em; height: .82em; background: var(--blue); vertical-align: -.06em; }
+.experiment { display: block; color: inherit; text-decoration: none; cursor: inherit; font-size: clamp(18px,2.2vw,36px); }
+.experiment canvas { display: block; width: min(96vw, 100vh); aspect-ratio: 1.76; margin: 1vh 0; }
+.experiment:is(:hover,:focus-visible) strong { background: var(--lime); }

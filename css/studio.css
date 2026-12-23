@@ -1,0 +1,194 @@
+@font-face {
+  font-family: Mist;
+  src: url(../fonts/SquarollMist.woff2) format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: Phase;
+  src: url(../fonts/SquarollPhase.woff2) format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: Mono;
+  src: url(../fonts/squaroll-mono-latin.woff2);
+  font-weight: 100 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: Display;
+  src: url(../fonts/squaroll-latin.woff2);
+  font-weight: 100 800;
+  font-display: swap;
+}
+body {
+  --lime: #ffffff24;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #030710;
+  color: #f7f8fb;
+  font-family: Mono, monospace;
+}
+.art {
+  --lime: #ffffff65;
+  background: #f6f6f0;
+  color: #151029;
+}
+canvas, main {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+canvas { touch-action: none; cursor: grab; }
+canvas:active { cursor: grabbing; }
+.lab canvas { background: radial-gradient(ellipse at center, #122745, transparent 78%); }
+
+.page-intro-pending [data-page-type] { visibility: hidden; }
+.page-type-glyph { opacity: 0; }
+.page-type-current { position: relative; }
+.page-type-current::after {
+  content: "";
+  position: absolute;
+  left: 100%;
+  top: .05em;
+  height: 1em;
+  width: .1em;
+  background: currentColor;
+}
+.terminal-nav { cursor: pointer; }
+.lab .terminal-nav { text-shadow: 0 1px 5px #030710, 0 0 12px #030710; }
+.terminal-path { color: inherit; }
+.terminal-disclosure { position: relative; }
+.terminal-links {
+  position: absolute;
+  left: -.45em;
+  top: 100%;
+  display: block;
+  padding: .3em;
+  font-size: .85em;
+  background: transparent;
+  border: 0;
+}
+.terminal-links li a { padding: .2em .5em; }
+.terminal-nav :is(a, button):is(:hover,:focus-visible,:active) {
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: .16em;
+}
+.art .terminal-nav { text-shadow: 0 1px 6px #fff9; }
+.terminal-links:not([hidden]) { animation: reveal .18s ease-out; }
+@keyframes reveal { from { opacity: 0; transform: translateY(-4px); } }
+
+main {
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+}
+.lab main {
+  background: linear-gradient(#03071096, transparent 18%, transparent 82%, #03071072);
+}
+.art main {
+  background: linear-gradient(#fff5, transparent 18%, transparent 82%, #fff5);
+}
+h1 {
+  position: relative;
+  margin: 0;
+  font: 400 min(24vw, 39vh)/1 Phase, Arial, sans-serif;
+  user-select: none;
+}
+.lab h1 {
+  padding: .08em .10em 0 0;
+  background: linear-gradient(165deg, white 35%, #d5ecff 66%, #98c6ff);
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 .012em .05em #00132caf) drop-shadow(0 0 .1em #56acff44);
+}
+.art h1 {
+  font-family: Mist, Arial, sans-serif;
+  font-size: min(26vw, 42vh);
+  color: #fffc;
+  text-shadow: 0 .02em .12em #59376836;
+}
+#reveal {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: none;
+}
+.art.immersive #reveal { color: transparent; text-shadow: none; }
+#reveal:focus-visible { outline: 2px dashed #32246199; outline-offset: .06em; }
+.exhibiting #reveal { pointer-events: none; }
+.collections {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  gap: .18em;
+  font: 400 min(8.32vw,13.44vh)/1 Mist,sans-serif;
+}
+.collections[inert] a { pointer-events: none; }
+@media (orientation: portrait) {
+  h1 { font-size: 36vw; }
+  .art h1 { font-size: 42vw; }
+}
+
+.collections a {
+  display: grid;
+  place-items: center;
+  height: 1.14em;
+  min-height: 40px;
+  padding: 0 .22em;
+  white-space: nowrap;
+  text-decoration: none;
+  color: #33234e;
+  opacity: 0;
+  transition: opacity .35s;
+}
+.revealed .collections a { opacity: 1; }
+.collections.ready a { pointer-events: auto; }
+.art.labels-drawn .collections a { color: transparent; }
+.collections a:focus-visible { outline: 1px dashed #34276488; }
+.revealed #reveal { cursor: default; }
+.art:not(.immersive).revealed h1 { opacity: 0; }
+.art.exhibiting :is(h1,.collections a) { opacity: 0; pointer-events: none; }
+.art.exhibiting h1 { scale: .8; }
+.gallery {
+  position: absolute;
+  left: 9vw;
+  padding: 3vh 0;
+  animation: arrive .7s ease-out;
+
+}
+.gallery h2, article h2 {
+  margin: .35em 0;
+  font: 800 min(10vw,17vh)/1 Display,sans-serif;
+  letter-spacing: -.045em;
+  word-spacing: .09em;
+  outline: none;
+}
+.gallery a, article a { pointer-events: auto; color: inherit; text-underline-offset: .25em; }
+.gallery a:first-child { font-size: 1.35em; }
+.gallery .work, .lab article a { font: 600 clamp(20px,2vw,36px) Display,sans-serif; }
+@keyframes arrive { from { opacity: 0; transform: translateY(22px); } }
+.lab h1 { opacity: var(--ink,1); }
+.lab article {
+  position: absolute;
+  left: 8vw;
+  width: 82vw;
+  text-shadow: 0 2px 18px #020717;
+  font: 500 clamp(16px,1.6vw,30px) Display,sans-serif;
+}
+.lab article[hidden] { display: none; }
+.lab article p { max-width: 36em; line-height: 1.6; }
+@media (max-aspect-ratio: 1/1) {
+  .collections { font-size: min(13.44vw,10.24vh); }
+  .art h1 { font-size: min(42vw,32vh); }
+  .gallery { top: 55%; }
+  .gallery h2 { font-size: 15vw; }
+}
+.lab.immersive h1 { opacity: 0; }
