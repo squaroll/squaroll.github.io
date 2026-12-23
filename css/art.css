@@ -14,5 +14,12 @@ body { background: #080809; color: white; overflow: hidden; }
 
 body { --plane-cursor: url("../src/plane-mono.svg") 2 3; }
 .plane-cursor { --plane-ink: #151515; --plane-pressed-ink: #fff; }
-#shelf { opacity: 0; }
-#shelf.ready { opacity: 1; transition: opacity 460ms ease-out; }
+
+#reader { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; background: #080809; border: 0; }
+#reader[open] { animation: reveal-reader .32s ease-out; }
+#reader iframe { display: block; width: 100%; height: 100%; border: none; }
+#reader button { position: absolute; top: 2vh; right: 3vw; background: black; color: white; border: 1px solid; padding: .5em; }
+#reader a { position:absolute; left:3vw; top:2vh; color:white; }
+#reader:not(.loaded) iframe { visibility:hidden; }
+#reader.loaded :is(button,a) { display: none; }
+@keyframes reveal-reader { from { opacity: 0; } }

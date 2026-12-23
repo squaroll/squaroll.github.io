@@ -91,16 +91,25 @@ new ResizeObserver(resize).observe(canvas);
 resize();
 await document.fonts.load('700 32px "Squaroll Mono"').catch(()=>{});
 buildShelf(rack);
-const books = Array.from({length:4},(_,i)=>{
-  const book=album(scene,i);
-  const size=[1.08,1,.98,1.05][i];
-  const thickness=[.59,.53,.52,.56][i];
-  // Pack the upper volumes against the left upright and the lower ones against the right.
-  const x=[-2.83+.59/2,-2.83+.59+.53/2,2.83-.56-.52/2,2.83-.56/2][i];
+const eye=new Image();
+eye.src='src/ciyouxing.svg';
+await eye.decode().catch(()=>{});
+const volumes=[
+  {size:1.08, thickness:.59},
+  {size:1, thickness:.53},
+  {size:.98, thickness:.52},
+  {size:1.05, thickness:.56},
+  {size:1.07, thickness:.63, reader:'art_web/ciyouxing/index.html?shelf=1#index'}
+];
+const books=volumes.map(({size,thickness,reader},i)=>{
+  const book=album(scene,i,eye);
+  const x=i<2
+    ? -2.83+volumes.slice(0,i).reduce((sum,v)=>sum+v.thickness,0)+thickness/2
+    : 2.83-volumes.slice(i+1).reduce((sum,v)=>sum+v.thickness,0)-thickness/2;
   const point=new THREE.Vector3(x,(i<2?.19:-2.28)+size*height/2,.85-size*(width/2+.0225));
   const pose=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,Math.PI/2,0));
 
-  return {...book,point,size,thickness,pose,lift:0};
+  return {...book,reader,point,size,thickness,pose,lift:0};
 });
 const front=new THREE.Quaternion().setFromEuler(new THREE.Euler(.065,0,0));
 const mix=THREE.MathUtils.lerp;
@@ -169,11 +178,37 @@ function layout() {
 function animate(duration,update,done){
   animation={start:performance.now(),duration,update,done};
 }
+const reader=document.querySelector('#reader');
+const frameView=reader.querySelector('iframe');
+function openReader(url){
+  frameView.src=url;
+  reader.showModal();
+  frameView.onload=()=>{
+    if(!reader.open) return;
+    if(frameView.contentDocument?.querySelector('#return')){
+      reader.classList.add('loaded');
+      frameView.focus();
+    }
+  };
+}
+reader.querySelector('button').onclick=()=>reader.close();
+reader.onclose=()=>{
+  frameView.onload=null;
+  frameView.removeAttribute('src');
+  reader.classList.remove('loaded');
+  requestAnimationFrame(frame);
+  returnBook();
+};
+window.addEventListener('message',event=>{
+  if(reader.open && event.source===frameView.contentWindow && event.origin===location.origin &&
+     event.data==='ciyouxing:close') reader.close();
+});
 function select(index) {
   if(animation || index<0) return;
   selected=index;
   hover=-1;
   animate(1250,t=>progress=t,()=>{
+    if(books[index].reader) return openReader(books[index].reader);
     close.hidden=false;
     status.textContent='画册已打开，左右翻页，Esc 放回书架';
   });
@@ -223,7 +258,7 @@ canvas.onclick=e=>{
 };
 close.onclick=returnBook;
 document.addEventListener('keydown',e=>{
-  if(animation || e.altKey || e.metaKey || e.ctrlKey) return;
+  if(reader.open || animation || e.altKey || e.metaKey || e.ctrlKey) return;
   if(e.key==='Escape' && selected>=0) return returnBook();
   if(e.target!==canvas) return;
   const direction={ArrowRight:1,ArrowLeft:-1,ArrowUp:-2,ArrowDown:2}[e.key];
@@ -231,7 +266,7 @@ document.addEventListener('keydown',e=>{
     e.preventDefault();
     if(selected>=0) flip(Math.sign(direction));
     else {
-      hover=hover<0?0:(hover+direction+4)%4;
+      hover=hover<0?0:(hover+direction+books.length)%books.length;
       status.textContent=(hover<2?'painting ':'digital art ')+books[hover].title;
     }
   } else if(e.key==='Enter' || e.key===' '){
@@ -243,6 +278,7 @@ document.addEventListener('keydown',e=>{
 
 let last=0, printed=-1;
 function frame(now){
+  if(reader.open) return;
   const dt=Math.min(60,now-last);
   last=now;
   if(animation){
@@ -268,7 +304,10 @@ function frame(now){
     if(printed!==tick) shader.uniforms.seed.value=Math.random();
     printed=tick;
     renderer.render(print,screen);
-    if (!canvas.classList.contains('ready')) canvas.classList.add('ready');
+    if (!canvas.classList.contains('ready')) {
+      canvas.classList.add('ready');
+      window.dispatchEvent(new Event('shelf-ready'));
+    }
   }
   requestAnimationFrame(frame);
 }

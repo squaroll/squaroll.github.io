@@ -151,9 +151,10 @@ function illustration(c, id) {
 }
 
 export const width = 1.5, height = 1.86, sheets = 6;
-export function album(parent,id) {
+export function album(parent,id,eye) {
   const root = new THREE.Group();
   parent.add(root);
+  const number=id===4?'03':'0'+(id%2+1);
   const dark = id===1 || id===2;
   const paper = dark ? black : white;
   const pen = dark ? white : black;
@@ -161,8 +162,17 @@ export function album(parent,id) {
     c.strokeStyle=c.fillStyle=pen;
     for (const x of [11,40,W-10]) ink(c,x,8,x,H-8,4);
     for (const y of [10,H-10]) ink(c,10,y,W-10,y,4);
+    if(id===4){
+      c.textAlign='center';
+      c.font='bold 80px sans-serif';
+      c.fillText('词有形',W/2+15,142);
+      c.font='bold 26px sans-serif';
+      c.fillText('网页视觉词典',W/2+15,204);
+      if(eye.naturalWidth) c.drawImage(eye,76,245,326,210);
+      return;
+    }
     c.font='bold 32px "Squaroll Mono", monospace';
-    c.fillText('0'+(id%2+1),65,60);
+    c.fillText(number,65,60);
     ink(c,64,74,W-34,74,3);
     ink(c,64,H-62,W-34,H-62,3);
     for(let x=W-107;x<W-32;x+=7) ink(c,x,H-50,x,H-28,random()*5,1);
@@ -184,19 +194,29 @@ export function album(parent,id) {
   reverse.map.repeat.x = -1;
   reverse.map.offset.x = 1;
   const cut = new THREE.MeshBasicMaterial({color:0xdeddd8});
-  const title=['flora','luna','torus','pixel'][id];
+  const title=['flora','luna','torus','pixel','词有形'][id];
   const spine = texture(.55,height,paper,(c,W,H)=>{
     c.fillStyle=c.strokeStyle=pen;
     for (const x of [10,W-10]) ink(c,x,8,x,H-8,4);
     for (const y of [10,126,H-92,H-11]) ink(c,9,y,W-9,y,5);
     c.save();
     c.translate(W/2,68);
-    c.scale(.26,.26);
-    illustration(c,id);
+    if(id===4){
+      if(eye.naturalWidth) c.drawImage(eye,-62,-40,124,80);
+    } else {
+      c.scale(.26,.26);
+      illustration(c,id);
+    }
     c.restore();
     c.textAlign='center';
     c.font='bold 50px "Squaroll Mono", monospace';
-    c.fillText('0'+(id%2+1),W/2,H-34);
+    c.fillText(number,W/2,H-34);
+    if(id===4){
+      c.font='bold 82px sans-serif';
+      c.textBaseline='middle';
+      [...title].forEach((char,i)=>c.fillText(char,W/2,194+i*105));
+      return;
+    }
     c.translate(W/2,(H+34)/2);
     c.rotate(Math.PI/2);
     c.font='bold 88px "Squaroll Mono", monospace';

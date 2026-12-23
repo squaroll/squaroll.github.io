@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>词有形 · 网页视觉词典</title>
+  <link rel="icon" href="eye.svg">
+  <link rel="stylesheet" href="book.css">
+  <link rel="stylesheet" href="ink.css">
+  <script defer src="entries.js"></script>
+  <script defer src="entries-volume2.js"></script>
+  <script defer src="entries-vibe.js"></script>
+  <script defer src="inline-demos.js"></script>
+  <script defer src="inline-runtime.js"></script>
+  <script defer src="book.js"></script>
+  <script defer src="ink.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <filter id="ink" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency=".073" numOctaves="2" result="grain"/>
+      <feDisplacementMap in="SourceGraphic" in2="grain" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </svg>
+  <header><b>~/词有形</b><nav><button data-go="0">封面</button><button data-go="1">目录</button><a id="solo" hidden target="_blank" rel="noopener">独立阅读</a><button id="return" hidden>归架</button></nav></header>
+  <main id="stage" aria-label="词有形书籍"></main>
+  <footer><button id="prev" aria-label="向前翻">上一页</button><output id="state" aria-live="polite"></output><button id="next" aria-label="向后翻">下一页</button></footer>
+  <dialog><button id="close">关闭 ×</button><img alt=""><p></p></dialog>
+</body>
+</html>

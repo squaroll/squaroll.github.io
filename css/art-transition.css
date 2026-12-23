@@ -1,7 +1,14 @@
-@view-transition { navigation: auto; }
-::view-transition-group(root),
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 520ms;
-  animation-timing-function: ease-in-out;
+html:where(.art-wait) { background: white; }
+html.art-wait:not(.art-arrival) body { opacity: 0; }
+html.art-arrival body { animation: art-reveal 340ms ease-out both; }
+html:is(.entering-art,.leaving-art)::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  background: #080809;
+  animation: art-cover 360ms ease-in-out both;
 }
+html.leaving-art::after { background: white; }
+@keyframes art-cover { from { opacity: 0; } to { opacity: 1; } }
+@keyframes art-reveal { from { opacity: 0; } to { opacity: 1; } }
